@@ -1,0 +1,4 @@
+# OctoMap intentionally disabled for pnp operation.  The launch-time
+# configuration no longer loads this file; keeping an explicit empty list also
+# prevents accidental reuse of the former point-cloud updater configuration.
+sensors: []

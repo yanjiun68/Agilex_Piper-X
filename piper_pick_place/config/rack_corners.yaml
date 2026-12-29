@@ -1,0 +1,19 @@
+agx_pnp_rack_corners_detector:
+  ros__parameters:
+    rack_class: rack
+    confidence: 0.20
+    inference_size: 480
+    detection_rate_hz: 3.0
+    color_topic: /robot_camera/robot_camera/color/image_raw
+    depth_topic: /robot_camera/robot_camera/aligned_depth_to_color/image_raw
+    camera_info_topic: /robot_camera/robot_camera/color/camera_info
+    output_frame: arm_base_link
+    corner_frame_prefix: rack
+    corner_source: blue_rim
+    rgb_depth_max_skew_s: 0.10
+    corner_depth_window_px: 12
+    corner_min_valid_pixels: 6
+    centre_min_valid_pixels: 20
+    min_depth_m: 0.10
+    max_depth_m: 2.50
+    corner_depth_tolerance_m: 0.12

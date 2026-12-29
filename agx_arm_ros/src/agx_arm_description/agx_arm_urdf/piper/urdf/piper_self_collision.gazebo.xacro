@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="enable_link_self_collision" params="link_name">
+    <gazebo reference="${link_name}">
+      <self_collide>true</self_collide>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:macro name="piper_gazebo_self_collision" params="enabled:=true">
+    <xacro:if value="${enabled}">
+      <xacro:enable_link_self_collision link_name="link1"/>
+      <xacro:enable_link_self_collision link_name="link2"/>
+      <xacro:enable_link_self_collision link_name="link3"/>
+      <xacro:enable_link_self_collision link_name="link4"/>
+      <xacro:enable_link_self_collision link_name="link5"/>
+      <xacro:enable_link_self_collision link_name="link6"/>
+
+      <xacro:enable_link_self_collision link_name="flange_link"/>
+      <xacro:enable_link_self_collision link_name="gripper_base"/>
+      <xacro:enable_link_self_collision link_name="gripper_link1"/>
+      <xacro:enable_link_self_collision link_name="gripper_link2"/>
+    </xacro:if>
+  </xacro:macro>
+
+</robot>

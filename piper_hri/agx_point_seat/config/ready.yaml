@@ -1,0 +1,18 @@
+agx_hric_ready_state:
+  ros__parameters:
+    state_name: ready
+    joint_state_topic: /feedback/joint_states
+    arm_group: arm
+    arm_positions:
+      - 0.030211649352021846
+      - 0.825226576927959
+      - -0.3829601444725958
+      - 0.018430676901060122
+      - -0.29740410453983374
+      - -0.1085943860590872
+    gripper_position: 0.09949999999999999
+    startup_delay_s: 2.0
+    planning_time_s: 5.0
+    velocity_scale: 0.10
+    acceleration_scale: 0.10
+    gripper_motion_s: 2.0

@@ -1,0 +1,14 @@
+# Goal: open the gripper.
+# 目标：打开夹爪。
+---
+# Result
+# 结果
+bool success
+string message
+---
+# Feedback
+# 反馈
+string state
+uint8 current_step
+uint8 total_steps
+float32 progress

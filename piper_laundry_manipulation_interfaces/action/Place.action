@@ -1,0 +1,12 @@
+# Future custom-place contract. Set use_target_pose=true to request a pose in
+# target_pose.header.frame_id; otherwise location_name identifies a configured
+# place profile. Motion behaviour is intentionally not implemented yet.
+bool use_target_pose
+geometry_msgs/PoseStamped target_pose
+string location_name
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

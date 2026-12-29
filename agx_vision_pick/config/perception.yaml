@@ -1,0 +1,31 @@
+object_pose_node:
+  ros__parameters:
+    model_path: ""
+    target_classes: ["paper bag handle"]
+    confidence: 0.05
+    border_margin_ratio: 0.03
+    min_bbox_area_ratio: 0.01
+    detection_rate_hz: 10.0
+    inference_size: 416
+    color_topic: /camera/camera/color/image_raw
+    depth_topic: /camera/camera/aligned_depth_to_color/image_raw
+    camera_info_topic: /camera/camera/color/camera_info
+    base_frame: base_link
+    target_frame: frozen_grasp_target
+    depth_window_px: 10
+    grasp_point_y_ratio: 0.42
+    box_thickness: 4
+    label_font_scale: 0.9
+    label_thickness: 2
+    lock_duration_s: 3.0
+    min_depth_m: 0.10
+    max_depth_m: 1.20
+    stable_samples: 8
+    stable_position_tolerance_m: 0.015
+    detection_timeout_s: 0.7
+    # Kept equal to pick.yaml for direct launches.  Step 2 also overrides
+    # these values from pick.yaml, so visual detection and pick validation
+    # use the same low-bag target envelope.
+    workspace_min: [0.15, -0.45, -0.15]
+    workspace_max: [0.72, 0.45, 0.60]
+    publish_debug_image: true

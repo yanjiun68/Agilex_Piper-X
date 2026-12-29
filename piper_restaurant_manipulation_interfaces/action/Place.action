@@ -1,0 +1,8 @@
+# Place the currently locked object. This action deliberately has no Pick
+# ordering requirement; it reports an error if no configured place pose exists.
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

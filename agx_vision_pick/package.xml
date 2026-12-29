@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>agx_vision_pick</name>
+  <version>0.1.0</version>
+  <description>RealSense and MoveIt grasp state machine for an AGX arm.</description>
+  <maintainer email="agilexrobotics@gmail.com">agx</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>rclpy</exec_depend><exec_depend>ament_index_python</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend><exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>trajectory_msgs</exec_depend><exec_depend>control_msgs</exec_depend>
+  <exec_depend>moveit_msgs</exec_depend><exec_depend>shape_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend><exec_depend>tf2_geometry_msgs</exec_depend>
+  <exec_depend>cv_bridge</exec_depend><exec_depend>realsense2_camera</exec_depend>
+  <exec_depend>rqt_image_view</exec_depend>
+  <exec_depend>agx_arm_ctrl</exec_depend><exec_depend>agx_arm_moveit</exec_depend>
+  <exec_depend>agx_arm_msgs</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-reportlab</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

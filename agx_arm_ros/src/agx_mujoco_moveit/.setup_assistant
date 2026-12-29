@@ -1,0 +1,10 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: mujoco_sim
+    relative_path: worlds/sources/piper_pick_place.urdf
+  srdf:
+    relative_path: config/piper.srdf
+  package_settings:
+    author_name: "PEH YAN JIUN "
+    author_email: pehyanjiun@gmail.com
+    generated_timestamp: 1795269889

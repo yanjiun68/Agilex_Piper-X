@@ -1,0 +1,7 @@
+# The bag-handle target is selected and locked before this action is called.
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

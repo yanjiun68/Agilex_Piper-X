@@ -1,0 +1,8 @@
+# Enabled and calibrated name from the observation configuration.
+string view_name
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

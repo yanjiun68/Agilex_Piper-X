@@ -1,0 +1,54 @@
+agx_wipe_table_coordinator:
+  ros__parameters:
+    arm_group: arm
+    planning_frame: base_link
+    # tcp_link is the end-effector link exported by the unchanged AGX MoveIt model.
+    # tcp_link 是未修改的 AGX MoveIt 模型所提供的末端执行器连杆。
+    end_effector_link: tcp_link
+    target_topic: /agx_wipe_table/towel_pose
+    startup_ready_topic: /agx_wipe_table/ready_state_reached
+    joint_state_topic: /feedback/joint_states
+    gripper_action: /gripper_controller/follow_joint_trajectory
+    cartesian_service: /compute_cartesian_path
+    execute_action: /execute_trajectory
+    require_startup_ready: true
+    planning_time_s: 6.0
+    velocity_scale: 0.30
+    acceleration_scale: 0.15
+    gripper_open_m: 0.0995
+    gripper_closed_m: 0.005
+    gripper_motion_s: 2.0
+    target_max_age_s: 10.0
+    grasp_axis_tcp: [0.0, 0.0, 1.0]
+    pregrasp_distance_m: 0.10
+    preapproach_distance_m: 0.02
+    final_approach_distance_m: 0.02
+    # Safe by default: a depth point is on the towel/table, never a pose to
+    # touch.  All grasp waypoints are clamped to these clearances.
+    # Do not reduce them without a calibrated table collision model and
+    # contact/force sensing.
+    # 默认安全模式：深度点位于毛巾或桌面上，不能作为接触目标。
+    # 所有抓取路径点均受这些间隙限制；未建立经标定的桌面碰撞模型和接触/力传感前，勿减小这些间隙。
+    safe_grasp_enabled: true
+    min_target_standoff_m: 0.09
+    min_vertical_clearance_m: 0.08
+    cartesian_step_m: 0.005
+    cartesian_min_fraction: 0.95
+    cartesian_jump_threshold: 0.0
+    camera_extrinsics_configured: true
+    tcp_configured: true
+    workspace_min: [-1.20, -1.20, -0.50]
+    workspace_max: [1.20, 1.20, 1.50]
+    tcp_workspace_min: [0.15, -0.45, 0.00]
+    tcp_workspace_max: [0.65, 0.45, 0.60]
+    # Permit up to 5 mm of camera/TF numerical noise at a boundary, e.g. -0.000 m.
+    # 边界处允许最多 5 毫米的相机/TF 数值噪声，例如 -0.000 米。
+    bounds_tolerance_m: 0.005
+    # Requested wiping points in radians: joint1..joint6.
+    # 擦拭目标点的 joint1 至 joint6 关节角度，单位为弧度。
+    wipe_point_1: [0.6108652382, 1.7278759595, -1.71042266695, -0.0174532925, 1.2217304764, 0.0174532925]
+    wipe_point_2: [0.0, 1.7278759595, -1.71042266695, -0.0174532925, 1.2217304764, 0.0174532925]
+    wipe_point_3: [-0.6108652382, 1.7278759595, -1.71042266695, -0.0174532925, 1.2217304764, 0.0174532925]
+    # Existing AGX MoveIt arm state "home" is all-zero joints.
+    # 现有 AGX MoveIt 机械臂状态“home”的所有关节角度均为零。
+    home_arm_positions: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]

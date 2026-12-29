@@ -1,0 +1,14 @@
+# Goal: execute the configured six-pass wipe and return to MoveIt home.
+# 目标：执行配置的六段擦拭动作，然后返回 MoveIt 的 home 位置。
+---
+# Result
+# 结果
+bool success
+string message
+---
+# Feedback
+# 反馈
+string state
+uint8 current_step
+uint8 total_steps
+float32 progress

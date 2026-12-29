@@ -1,0 +1,7 @@
+# Place the bag currently held by the coordinator.
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

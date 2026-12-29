@@ -1,0 +1,14 @@
+agx_wipe_table_ready:
+  ros__parameters:
+    state_name: wipe_ready
+    joint_state_topic: /feedback/joint_states
+    arm_group: arm
+    # joint1..joint6 = 0, 82, -104, 0, 70, 2 degrees.
+    # joint1 至 joint6 分别为 0、82、-104、0、70、2 度。
+    arm_positions: [0.0, 1.4311699866, -1.8151424221, 0.0, 1.2217304764, 0.0349065850]
+    gripper_position: 0.0995
+    startup_delay_s: 2.0
+    planning_time_s: 5.0
+    velocity_scale: 0.10
+    acceleration_scale: 0.10
+    gripper_motion_s: 2.0

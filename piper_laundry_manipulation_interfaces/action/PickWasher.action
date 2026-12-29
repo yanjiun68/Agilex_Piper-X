@@ -1,0 +1,9 @@
+# Move to the washer observation pose, acquire a fresh stable crumpled_shirt,
+# approach from 13 cm and 2 cm along the camera depth axis, grasp, return to
+# the washer pose, then return home.
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

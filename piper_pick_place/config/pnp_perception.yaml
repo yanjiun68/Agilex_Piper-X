@@ -1,0 +1,52 @@
+agx_pnp_object_detector:
+  ros__parameters:
+    model_path: ""
+    food_model_path: ""
+    utensil_model_path: ""
+    # The replacement checkpoint labels cereal as "ceral". Normalize that
+    # checkpoint-only typo before publishing; public names remain "cereal".
+    model_label_aliases: ["ceral=cereal"]
+    # Classes come from perception_enabled recipes.
+    grasp_recipes_path: ""
+    rgb_depth_max_skew_s: 0.10
+    confidence: 0.05
+    min_bbox_area_ratio: 0.001
+    max_bbox_area_ratio: 0.50
+    # A 12th-gen i5 runs this checkpoint on CPU.  Keep enough headroom for
+    # the RealSense, TF, controller, and a continuous stable-target history.
+    detection_rate_hz: 3.0
+    inference_size: 480
+    # Bound PyTorch inference to four logical CPUs so camera, controller and
+    # MoveIt callbacks remain responsive.  This does not alter YOLO inputs or
+    # any perception/grasp thresholds.
+    inference_cpu_threads: 2
+    color_topic: /arm_camera/arm_camera/color/image_raw
+    depth_topic: /arm_camera/arm_camera/aligned_depth_to_color/image_raw
+    camera_info_topic: /arm_camera/arm_camera/color/camera_info
+    base_frame: arm_base_link
+    target_frame_prefix: agx_pnp_object_
+    depth_window_px: 10
+    # Prefer the red-point neighbourhood. If it is a sensor hole, use only
+    # the central half of the YOLO box so box edges and the table are excluded.
+    depth_min_valid_pixels: 20
+    bbox_depth_inner_ratio: 0.50
+    bbox_depth_min_valid_pixels: 30
+    box_thickness: 4
+    label_font_scale: 0.75
+    label_thickness: 2
+    min_depth_m: 0.10
+    max_depth_m: 1.20
+    stable_samples: 8
+    stable_position_tolerance_m: 0.04
+    axis_bbox_padding_ratio: 0.15
+    axis_min_contrast: 12.0
+    axis_min_elongation: 3.0
+    axis_bbox_min_aspect: 2.5
+    stable_axis_tolerance_rad: 0.15
+    # Keep an acquired target through brief YOLO/depth dropouts. The grab
+    # coordinator independently rejects target poses older than two seconds.
+    detection_timeout_frames: 10
+    # Workspace bounds are supplied by launch from pnp_pick.yaml.
+    # Re-enable only while diagnosing images; publishing full BGR frames is
+    # unnecessary for autonomous operation and competes for CPU/memory.
+    publish_debug_image: false

@@ -1,0 +1,456 @@
+# Restaurant object-specific grasp recipe registry.
+# Grasp requires an enabled + calibrated recipe with an implemented handler.
+# Prepare separately requires an enabled + calibrated observation profile.
+# Motion values below are authoritative. New objects stay disabled until measured.
+# advance_distance_m = travel from preapproach; final_standoff_m = distance to target.
+object_recipes:
+  milk:
+    perception_enabled: true
+    observation: watch_front
+    aliases: ["milk carton", "牛奶"]
+    enabled: true
+    calibrated: true
+    # Negative camera optical X is left in the RGB debug image.
+    camera_right_offset_m: -0.015
+    start_handler: side_grasp
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.8783369460661464, -0.5027595443294866, -0.007557275661135447, -0.2352529298763157, -0.007696902001294993]
+      place_joint_positions: [0.00008611836977085519, 1.260903528137023, -1.188793989125626, -0.00007344104584789517, 0.3353385978532418, -0.0000862306786227616]
+      joint5_zero_before_release: true
+    gripper:
+      open_m: 0.0995
+      grasp_m: 0.04975
+    path:
+      # Use the same short side-approach as chilli sauce.
+      preapproach_clearance_m: 0.03
+      advance_distance_m: 0.02
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+
+  cereal:
+    perception_enabled: true
+    observation: watch_front
+    enabled: true
+    calibrated: true
+    camera_right_offset_m: -0.015
+    start_handler: side_grasp
+    perception_object: cereal
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.8783369460661464, -0.5027595443294866, -0.007557275661135447, -0.2352529298763157, -0.007696902001294993]
+      place_joint_positions: [0.00008611836977085519, 1.260903528137023, -1.188793989125626, -0.00007344104584789517, 0.3353385978532418, -0.0000862306786227616]
+      joint5_zero_before_release: true
+    gripper: {open_m: 0.0995, grasp_m: 0.060}
+    path:
+      preapproach_clearance_m: 0.03
+      advance_distance_m: 0.02
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+
+  cup:
+    perception_enabled: true
+    observation: watch_front
+    # Cup uses the same calibrated side-grasp motion as chilli sauce.
+    enabled: true
+    calibrated: true
+    # Positive is rightward in the RGB debug image (camera optical +X).
+    camera_right_offset_m: -0.015
+    start_handler: side_grasp
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.8783369460661464, -0.5027595443294866, -0.007557275661135447, -0.2352529298763157, -0.007696902001294993]
+      place_joint_positions: [0.00008611836977085519, 1.260903528137023, -1.188793989125626, -0.00007344104584789517, 0.3353385978532418, -0.0000862306786227616]
+      joint5_zero_before_release: true
+      place_descent_m: 0.07
+    gripper:
+      open_m: 0.0995
+      # Milk half-open width (0.04975 m) plus 0.02 cm (0.00020 m).
+      grasp_m: 0.04995
+    path:
+      preapproach_clearance_m: 0.03
+      advance_distance_m: 0.02
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+
+  tray:
+    perception_enabled: true
+    observation: watch_front
+    enabled: false
+    calibrated: false
+    start_handler: ""
+    poses: {pregrasp_joint_positions: []}
+    gripper: {open_m: null, grasp_m: null}
+    path: {preapproach_clearance_m: null, advance_distance_m: null}
+
+  can:
+    # Extension example: no measured can grasp or detector weights yet.
+    enabled: false
+    calibrated: false
+    perception_enabled: false
+    perception_object: can
+    aliases: ["罐头"]
+    observation: watch_front
+    start_handler: side_grasp
+    poses: {pregrasp_name: grabcan, pregrasp_joint_positions: []}
+    gripper: {open_m: null, grasp_m: null}
+    path:
+      preapproach_clearance_m: null
+      advance_distance_m: null
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+
+  apple:
+    enabled: true
+    calibrated: true
+    camera_right_offset_m: -0.015
+    perception_enabled: true
+    perception_object: apple
+    aliases: ["苹果"]
+    observation: watch_table
+    start_handler: side_grasp
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.4159119607502488, -0.265621658861017, 0.0, 0.16917476439581036, 0.0]
+      place_at_pregrasp: true
+      close_gripper_after_place: false
+    gripper: {open_m: 0.0995, grasp_m: 0.078}
+    path:
+      preapproach_clearance_m: 0.05
+      advance_distance_m: 0.05
+      post_final_descent_m: 0.03
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+    tcp_alignment:
+      reference_link: tcp_link
+      target_center_offset_m: 0.0
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      lateral_tolerance_m: 0.010
+      axial_tolerance_m: 0.010
+      tool_axis_tolerance_rad: 0.15
+      target_required_consecutive_frames: 3
+      target_timeout_s: 5.0
+    alignment:
+      pixel_tolerance_px: null
+      required_consecutive_frames: 3
+      max_iterations: 20
+      max_joint1_step_rad: 0.03
+      min_joint23_step_rad: 0.02
+      max_joint23_step_rad: 0.04
+      pixel_to_joint1_rad_per_px: null
+      pixel_to_joint2_rad_per_px: null
+      pixel_to_joint3_rad_per_px: null
+      red_point_max_age_s: 0.50
+      settle_time_s: 1.0
+      fixed_joint_tolerance_rad: 0.01
+      joint1_limits_rad: [-2.6179938, 2.6179938]
+
+  banana:
+    enabled: true
+    calibrated: true
+    camera_right_offset_m: -0.015
+    perception_enabled: true
+    perception_object: banana
+    aliases: ["香蕉"]
+    observation: watch_table
+    start_handler: side_grasp
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.4159119607502488, -0.265621658861017, 0.0, 0.16917476439581036, 0.0]
+      place_at_pregrasp: true
+      close_gripper_after_place: false
+    gripper: {open_m: 0.0995, grasp_m: 0.042}
+    path:
+      preapproach_clearance_m: 0.05
+      advance_distance_m: 0.05
+      post_final_descent_m: 0.03
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+    tcp_alignment:
+      reference_link: tcp_link
+      target_center_offset_m: 0.0
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      lateral_tolerance_m: 0.010
+      axial_tolerance_m: 0.010
+      tool_axis_tolerance_rad: 0.15
+      target_required_consecutive_frames: 3
+      target_timeout_s: 5.0
+    alignment:
+      pixel_tolerance_px: null
+      required_consecutive_frames: 3
+      max_iterations: 20
+      max_joint1_step_rad: 0.03
+      min_joint23_step_rad: 0.02
+      max_joint23_step_rad: 0.04
+      pixel_to_joint1_rad_per_px: null
+      pixel_to_joint2_rad_per_px: null
+      pixel_to_joint3_rad_per_px: null
+      red_point_max_age_s: 0.50
+      settle_time_s: 1.0
+      fixed_joint_tolerance_rad: 0.01
+      joint1_limits_rad: [-2.6179938, 2.6179938]
+
+  strawberry:
+    enabled: true
+    calibrated: true
+    camera_right_offset_m: -0.015
+    perception_enabled: true
+    perception_object: strawberry
+    aliases: ["草莓"]
+    observation: watch_table
+    start_handler: side_grasp
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.4159119607502488, -0.265621658861017, 0.0, 0.16917476439581036, 0.0]
+      place_at_pregrasp: true
+      close_gripper_after_place: false
+    gripper: {open_m: 0.0995, grasp_m: 0.038}
+    path:
+      preapproach_clearance_m: 0.05
+      advance_distance_m: 0.05
+      post_final_descent_m: 0.03
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+    tcp_alignment:
+      reference_link: tcp_link
+      target_center_offset_m: 0.0
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      lateral_tolerance_m: 0.010
+      axial_tolerance_m: 0.010
+      tool_axis_tolerance_rad: 0.15
+      target_required_consecutive_frames: 3
+      target_timeout_s: 5.0
+    alignment:
+      pixel_tolerance_px: null
+      required_consecutive_frames: 3
+      max_iterations: 20
+      max_joint1_step_rad: 0.03
+      min_joint23_step_rad: 0.02
+      max_joint23_step_rad: 0.04
+      pixel_to_joint1_rad_per_px: null
+      pixel_to_joint2_rad_per_px: null
+      pixel_to_joint3_rad_per_px: null
+      red_point_max_age_s: 0.50
+      settle_time_s: 1.0
+      fixed_joint_tolerance_rad: 0.01
+      joint1_limits_rad: [-2.6179938, 2.6179938]
+
+  lemon:
+    # Reuses the common chips side-grasp motion.
+    enabled: true
+    calibrated: true
+    camera_right_offset_m: -0.015
+    perception_enabled: true
+    perception_object: lemon
+    aliases: ["柠檬"]
+    observation: watch_table
+    start_handler: side_grasp
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.4159119607502488, -0.265621658861017, 0.0, 0.16917476439581036, 0.0]
+      place_at_pregrasp: true
+      close_gripper_after_place: false
+    gripper: {open_m: 0.0995, grasp_m: 0.066}
+    path:
+      preapproach_clearance_m: 0.05
+      advance_distance_m: 0.05
+      post_final_descent_m: 0.03
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+    tcp_alignment:
+      reference_link: tcp_link
+      # Use the measured visible surface point directly; do not shift it inward.
+      target_center_offset_m: 0.0
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      lateral_tolerance_m: 0.010
+      axial_tolerance_m: 0.010
+      tool_axis_tolerance_rad: 0.15
+      target_required_consecutive_frames: 3
+      target_timeout_s: 5.0
+    alignment:
+      pixel_tolerance_px: null
+      required_consecutive_frames: 3
+      max_iterations: 20
+      max_joint1_step_rad: 0.03
+      min_joint23_step_rad: 0.02
+      max_joint23_step_rad: 0.04
+      pixel_to_joint1_rad_per_px: null
+      pixel_to_joint2_rad_per_px: null
+      pixel_to_joint3_rad_per_px: null
+      red_point_max_age_s: 0.50
+      settle_time_s: 1.0
+      fixed_joint_tolerance_rad: 0.01
+      joint1_limits_rad: [-2.6179938, 2.6179938]
+
+  mustard_sauce:
+    enabled: true
+    calibrated: true
+    perception_enabled: true
+    perception_object: mustard_sauce
+    camera_right_offset_m: -0.015
+    aliases: ["mustard sauce", "芥末酱"]
+    # This side-grasp recipe reuses grabmilk, so it is observed from watch_front.
+    observation: watch_front
+    start_handler: side_grasp
+    # Reuse grabmilk pregrasp, joint1 target aim, and approach geometry.
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.8783369460661464, -0.5027595443294866, -0.007557275661135447, -0.2352529298763157, -0.007696902001294993]
+      place_joint_positions: [0.00008611836977085519, 1.260903528137023, -1.188793989125626, -0.00007344104584789517, 0.3353385978532418, -0.0000862306786227616]
+      joint5_zero_before_release: true
+    gripper: {open_m: 0.0995, grasp_m: 0.065}
+    path:
+      preapproach_clearance_m: 0.05
+      advance_distance_m: 0.05
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+
+  chilli_sauce:
+    enabled: true
+    calibrated: true
+    perception_enabled: true
+    perception_object: chilli_sauce
+    camera_right_offset_m: -0.015
+    aliases: ["chilli sauce", "chili sauce", "辣椒酱"]
+    # This side-grasp recipe reuses grabmilk, so it is observed from watch_front.
+    observation: watch_front
+    start_handler: side_grasp
+    # Reuse grabmilk pregrasp and joint1 target aim.
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.8783369460661464, -0.5027595443294866, -0.007557275661135447, -0.2352529298763157, -0.007696902001294993]
+      place_joint_positions: [0.00008611836977085519, 1.260903528137023, -1.188793989125626, -0.00007344104584789517, 0.3353385978532418, -0.0000862306786227616]
+      joint5_zero_before_release: true
+    gripper: {open_m: 0.0995, grasp_m: 0.060}
+    path:
+      preapproach_clearance_m: 0.03
+      advance_distance_m: 0.02
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+
+  chips:
+    enabled: true
+    calibrated: true
+    perception_enabled: true
+    perception_object: chips
+    camera_right_offset_m: -0.015
+    aliases: ["薯片"]
+    # This side-grasp recipe reuses grabmilk, so it is observed from watch_front.
+    observation: watch_front
+    start_handler: side_grasp
+    # Reuse grabmilk pregrasp, joint1 target aim, and approach geometry.
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.8783369460661464, -0.5027595443294866, -0.007557275661135447, -0.2352529298763157, -0.007696902001294993]
+      place_joint_positions: [0.00008611836977085519, 1.260903528137023, -1.188793989125626, -0.00007344104584789517, 0.3353385978532418, -0.0000862306786227616]
+      joint5_zero_before_release: true
+    gripper: {open_m: 0.0995, grasp_m: 0.070}
+    path:
+      preapproach_clearance_m: 0.05
+      advance_distance_m: 0.05
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+
+  pocky:
+    enabled: true
+    calibrated: true
+    perception_enabled: true
+    perception_object: pocky
+    camera_right_offset_m: -0.015
+    aliases: ["百奇"]
+    observation: watch_front
+    start_handler: side_grasp
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.8783369460661464, -0.5027595443294866, -0.007557275661135447, -0.2352529298763157, -0.007696902001294993]
+      place_joint_positions: [0.00008611836977085519, 1.260903528137023, -1.188793989125626, -0.00007344104584789517, 0.3353385978532418, -0.0000862306786227616]
+      place_initial_descent_m: 0.05
+      joint5_zero_before_release: true
+    gripper: {open_m: 0.0995, grasp_m: 0.033}
+    path:
+      preapproach_clearance_m: 0.03
+      advance_distance_m: 0.02
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+
+  sardin:
+    enabled: true
+    calibrated: true
+    camera_right_offset_m: -0.015
+    perception_enabled: true
+    perception_object: sardin
+    aliases: ["sardine", "沙丁鱼"]
+    observation: watch_table
+    start_handler: side_grasp
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.4159119607502488, -0.265621658861017, 0.0, 0.16917476439581036, 0.0]
+      place_at_pregrasp: true
+      close_gripper_after_place: false
+    gripper: {open_m: 0.0995, grasp_m: 0.082}
+    path:
+      preapproach_clearance_m: 0.05
+      advance_distance_m: 0.05
+      post_final_descent_m: 0.03
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+    tcp_alignment:
+      reference_link: tcp_link
+      target_center_offset_m: 0.0
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      lateral_tolerance_m: 0.010
+      axial_tolerance_m: 0.010
+      tool_axis_tolerance_rad: 0.15
+      target_required_consecutive_frames: 3
+      target_timeout_s: 5.0
+    alignment:
+      pixel_tolerance_px: null
+      required_consecutive_frames: 3
+      max_iterations: 20
+      max_joint1_step_rad: 0.03
+      min_joint23_step_rad: 0.02
+      max_joint23_step_rad: 0.04
+      pixel_to_joint1_rad_per_px: null
+      pixel_to_joint2_rad_per_px: null
+      pixel_to_joint3_rad_per_px: null
+      red_point_max_age_s: 0.50
+      settle_time_s: 1.0
+      fixed_joint_tolerance_rad: 0.01
+      joint1_limits_rad: [-2.6179938, 2.6179938]

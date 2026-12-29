@@ -1,0 +1,11 @@
+# Eye-in-hand result from the fixed 7 x 10 printed ChArUco board.
+# DICT_5X5_100, 25 mm squares, 18 mm markers. DANIILIDIS, third 13-pose
+# repeat: translation RMS 4.58 mm, rotation RMS 0.40 deg.
+configured: true
+method: charuco_7x10_25mm_daniilidis
+parent_frame: link6
+child_frame: camera_link
+xyz: [-0.071313100, 0.020605160, 0.035104821]
+quaternion: [0.002515382, -0.689076299, -0.028690712, 0.724116269]
+translation_rms_m: 0.004582624
+rotation_rms_rad: 0.007030170

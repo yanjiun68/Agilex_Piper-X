@@ -1,0 +1,19 @@
+ready_state_node:
+  ros__parameters:
+    state_name: ready
+    joint_state_topic: /feedback/joint_states
+    arm_group: arm
+    arm_positions:
+      - 0.014957471689591405
+      - 1.4552555303128718
+      - -1.2096353446797101
+      - -0.016423548261266643
+      - 0.6467492076190187
+      - 0.02476622208579954
+    gripper_position: 0.09949999999999999
+    startup_delay_s: 2.0
+    planning_time_s: 5.0
+    velocity_scale: 0.10
+    acceleration_scale: 0.10
+    gripper_motion_s: 2.0
+

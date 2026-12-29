@@ -1,0 +1,8 @@
+# Chair detection starts automatically.  This action waits for its current
+# stable-and-locked target and freezes that target for the pointing motion.
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

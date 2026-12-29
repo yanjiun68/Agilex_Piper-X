@@ -1,0 +1,48 @@
+# Canonical startup/return watch and optional table observation.
+# Measure watch_table before enabling; no inferred joint angles.
+observation_poses:
+  watch_front:
+    enabled: true
+    calibrated: true
+    joint_positions:
+    - 0.0019024088846738192
+    - 0.8625940762131575
+    - -1.0159212510008593
+    - 0.0
+    - 0.5812819073767115
+    - 0.0
+  watch_table:
+    enabled: true
+    calibrated: true
+    joint_positions:
+    - 0.0
+    - 0.9852907226283589
+    - -1.0420313766106946
+    - 0.005323254218582705
+    - 0.684238879951857
+    - -0.012671090369478832
+  watch_bowl_top:
+    # Recorded from the MoveIt joint panel while the arm camera has a clear,
+    # top-down view of the bowl.  The source values were
+    # [-1, 56, -88, -3, 76, 4] degrees, stored here in radians.
+    enabled: true
+    calibrated: true
+    joint_positions:
+    - -0.017453292519943295
+    - 0.9773843811168246
+    - -1.53588974175501
+    - -0.05235987755982989
+    - 1.3264502315156905
+    - 0.06981317007977318
+  cereal_closed:
+    # Recorded cereal observation pose.  The recipe commands its closed
+    # gripper width after reaching this pose.
+    enabled: true
+    calibrated: true
+    joint_positions:
+    - 0.0
+    - 0.3622256329589032
+    - -0.9746791207762333
+    - 0.0
+    - 1.0013302984541868
+    - 0.0

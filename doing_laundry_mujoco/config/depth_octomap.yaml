@@ -1,0 +1,14 @@
+/move_group:
+  ros__parameters:
+    octomap_frame: world
+    octomap_resolution: 0.02
+    sensors: [overhead_depth]
+    overhead_depth:
+      sensor_plugin: occupancy_map_monitor/PointCloudOctomapUpdater
+      point_cloud_topic: /piper_mujoco/overhead/points
+      max_range: 2.3
+      point_subsample: 1
+      max_update_rate: 2.0
+      filtered_cloud_topic: /piper_mujoco/overhead/filtered_points
+      padding_offset: 0.005
+      padding_scale: 1.0

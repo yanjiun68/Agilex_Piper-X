@@ -1,0 +1,10 @@
+agx_restaurant_watch:
+  ros__parameters:
+    arm_group: arm
+    observation_config_path: ""
+    # 手动触发的 watch action 到位后让夹爪完全闭合。
+    gripper_position: 0.0
+    planning_time_s: 5.0
+    velocity_scale: 0.10
+    acceleration_scale: 0.10
+    gripper_motion_s: 2.0

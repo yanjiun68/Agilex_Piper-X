@@ -1,0 +1,184 @@
+{
+  "recipes": {
+    "milk": {
+      "enabled": true,
+      "calibrated": true,
+      "start_handler": "milk",
+      "poses": {
+        "pregrasp_joint_positions": [
+          -0.01005309649148734,
+          1.0564303429396478,
+          -0.06654940437854379,
+          -0.021345376751890653,
+          -0.6083345107826237,
+          0.013316862192716735
+        ],
+        "holding_watch_joint_positions": [
+          0.156364047686172,
+          0.40662680912963894,
+          -0.569762734313549,
+          -0.17880898186681907,
+          0.8293281006701456,
+          0.21081832034839507
+        ]
+      },
+      "gripper": {
+        "open_m": 0.0995,
+        "grasp_m": 0.04975
+      },
+      "path": {
+        "preapproach_clearance_m": 0.05,
+        "final_approach_distance_m": 0.05,
+        "cartesian_waypoints": []
+      }
+    },
+    "cup": {
+      "enabled": true,
+      "calibrated": true,
+      "start_handler": "milk_style",
+      "poses": {
+        "pregrasp_name": "grabcup",
+        "pregrasp_joint_positions": [
+          -0.01005309649148734,
+          1.0564303429396478,
+          -0.06654940437854379,
+          -0.021345376751890653,
+          -0.6083345107826237,
+          0.013316862192716735
+        ],
+        "holding_watch_joint_positions": [
+          0.156364047686172,
+          0.40662680912963894,
+          -0.569762734313549,
+          -0.17880898186681907,
+          0.8293281006701456,
+          0.21081832034839507
+        ]
+      },
+      "gripper": {
+        "open_m": 0.0995,
+        "grasp_m": 0.04995
+      },
+      "path": {
+        "preapproach_clearance_m": 0.05,
+        "final_approach_distance_m": 0.05,
+        "cartesian_waypoints": []
+      }
+    },
+    "tray": {
+      "enabled": false,
+      "calibrated": false,
+      "start_handler": "",
+      "poses": {
+        "pregrasp_joint_positions": [],
+        "holding_watch_joint_positions": []
+      },
+      "gripper": {
+        "open_m": null,
+        "grasp_m": null
+      },
+      "path": {
+        "preapproach_clearance_m": null,
+        "final_approach_distance_m": null,
+        "cartesian_waypoints": []
+      }
+    }
+  },
+  "pick": {
+    "arm_group": "arm",
+    "planning_frame": "arm_base_link",
+    "end_effector_link": "tcp_link",
+    "object_target_topic_prefix": "/agx_pnp/objects/",
+    "object_target_topic_suffix": "/target_pose",
+    "object_stable_topic_suffix": "/stable",
+    "supported_objects": [
+      "milk",
+      "cup",
+      "tray"
+    ],
+    "grasp_recipes_path": "",
+    "joint_state_topic": "/feedback/joint_states",
+    "gripper_action": "/gripper_controller/follow_joint_trajectory",
+    "cartesian_service": "/compute_cartesian_path",
+    "execute_action": "/execute_trajectory",
+    "startup_ready_topic": "/agx_pnp/watch_reached",
+    "require_startup_ready": true,
+    "planning_time_s": 6.0,
+    "velocity_scale": 0.3,
+    "acceleration_scale": 0.15,
+    "target_max_age_s": 10.0,
+    "cartesian_step_m": 0.005,
+    "cartesian_min_fraction": 0.95,
+    "cartesian_jump_threshold": 0.0,
+    "gripper_open_m": 0.0995,
+    "gripper_closed_m": 0.0,
+    "milk_gripper_half_closed_m": 0.04975,
+    "gripper_motion_s": 2.0,
+    "workspace_min": [
+      -1.2,
+      -1.2,
+      -0.5
+    ],
+    "workspace_max": [
+      1.2,
+      1.2,
+      1.5
+    ],
+    "tcp_workspace_min": [
+      0.15,
+      -0.45,
+      0.0
+    ],
+    "tcp_workspace_max": [
+      0.65,
+      0.45,
+      0.6
+    ],
+    "camera_extrinsics_configured": true,
+    "tcp_configured": true,
+    "watch_arm_positions": [
+      0.156364047686172,
+      0.40662680912963894,
+      -0.569762734313549,
+      -0.17880898186681907,
+      0.8293281006701456,
+      0.21081832034839507
+    ],
+    "grabmilk_arm_positions": [
+      -0.01005309649148734,
+      1.0564303429396478,
+      -0.06654940437854379,
+      -0.021345376751890653,
+      -0.6083345107826237,
+      0.013316862192716735
+    ],
+    "milk_preapproach_clearance_m": 0.05,
+    "milk_approach_distance_m": 0.05,
+    "milk_tool_axis_tcp": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "milk_orientation_tolerance_rad": 0.1,
+    "milk_tool_roll_tolerance_rad": 0.1
+  },
+  "watch": {
+    "state_name": "watch",
+    "joint_state_topic": "/feedback/joint_states",
+    "arm_group": "arm",
+    "arm_positions": [
+      0.156364047686172,
+      0.40662680912963894,
+      -0.569762734313549,
+      -0.17880898186681907,
+      0.8293281006701456,
+      0.21081832034839507
+    ],
+    "gripper_position": 0.0,
+    "startup_delay_s": 2.0,
+    "planning_time_s": 5.0,
+    "velocity_scale": 0.1,
+    "acceleration_scale": 0.1,
+    "gripper_motion_s": 2.0
+  }
+}

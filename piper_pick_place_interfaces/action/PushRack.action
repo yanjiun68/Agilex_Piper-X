@@ -1,0 +1,8 @@
+# Push the rack back using two recorded, joint-space poses.
+# The sequence is configured server-side; no goal fields are needed.
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

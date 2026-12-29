@@ -1,0 +1,16 @@
+agx_pnp_rack_place_targets:
+  ros__parameters:
+    corner_topic: /agx_pnp/rack/corners
+    frame_prefix: place
+    max_age_s: 2.0
+    # Offsets follow the rack rim's image-right and image-down axes.
+    # Intended Place mapping after camera-to-arm and release-height calibration:
+    #   fork/spoon (cutlery) -> left_top
+    #   plate -> right_down
+    #   bowl/cup -> left_down
+    left_top_right_m: 0.05
+    left_top_down_m: 0.02
+    left_down_right_m: 0.05
+    left_down_down_m: -0.05
+    right_down_right_m: -0.05
+    right_down_down_m: -0.05

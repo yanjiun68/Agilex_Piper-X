@@ -1,0 +1,14 @@
+# Goal: grasp the currently stable and locked towel detection.
+# 目标：抓取当前稳定且已锁定的毛巾检测目标。
+---
+# Result
+# 结果
+bool success
+string message
+---
+# Feedback
+# 反馈
+string state
+uint8 current_step
+uint8 total_steps
+float32 progress

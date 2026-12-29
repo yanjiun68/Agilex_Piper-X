@@ -1,0 +1,8 @@
+# Reserve an API for picking up the laundry basket itself. This goal is
+# intentionally empty until the grasp policy and load limits are specified.
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

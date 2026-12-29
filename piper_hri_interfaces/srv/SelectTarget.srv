@@ -1,0 +1,9 @@
+# Select a target class and start a new observation/locking cycle.
+# Supported values: "chair" and "bag_handle".
+string target_kind
+---
+bool success
+string message
+string target_kind
+uint32 selection_id
+bool auto_prepare

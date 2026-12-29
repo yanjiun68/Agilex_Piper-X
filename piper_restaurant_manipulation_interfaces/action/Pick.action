@@ -1,0 +1,8 @@
+# The object is selected from the terminal before this action is called.
+# The coordinator uses the stable target pose locked for that selection.
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

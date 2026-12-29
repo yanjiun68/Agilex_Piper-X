@@ -1,0 +1,290 @@
+# Runtime recipe registry for models/pnp.pt.
+# fork and spoon publish target poses for calibration but remain detector-only.
+object_recipes:
+  milk:
+    perception_enabled: true
+    perception_object: milk
+    observation: watch_front
+    aliases: ["milk carton", "牛奶"]
+    enabled: true
+    calibrated: true
+    # The current model uses the carton centre directly; no lateral offset is
+    # applied.  Keep the signed zero so this calibrated choice is explicit.
+    camera_right_offset_m: -0.00
+    start_handler: side_grasp
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.8783369460661464, -0.5027595443294866, -0.007557275661135447, -0.2352529298763157, -0.007696902001294993]
+      # After closing on the carton, execute the measured pour motion, then
+      # restore the pose before returning to the observation position.
+      post_grasp_joint_positions: [-0.2579596634447619, 1.2133703492789778, -0.8798902891004213, 0.0, -0.3140894521888995, 0.0]
+      post_grasp_joint6_delta_rad: -1.5707963267948966
+      post_grasp_joint6_dwell_s: 2.0
+      place_joint_positions: [0.00008611836977085519, 1.260903528137023, -1.188793989125626, -0.00007344104584789517, 0.3353385978532418, -0.0000862306786227616]
+      # Turn J1 to -20 degrees before the vertical place descent.
+      joint1_position_before_release_rad: -0.3490658503988659
+      joint5_zero_before_release: true
+      # Descend vertically from the recorded place pose before releasing.
+      place_descent_m: 0.15
+    gripper: {open_m: 0.0995, grasp_m: 0.04975}
+    path:
+      preapproach_clearance_m: 0.03
+      advance_distance_m: 0.02
+      # After the 2 cm target approach, descend 5 cm to grip the carton.
+      post_final_descent_m: 0.05
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+
+  cereal:
+    perception_enabled: true
+    perception_object: cereal
+    observation: watch_front
+    enabled: true
+    calibrated: true
+    # Same detector-centre reference and approach as milk.
+    camera_right_offset_m: -0.00
+    start_handler: side_grasp
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.8783369460661464, -0.5027595443294866, -0.007557275661135447, -0.2352529298763157, -0.007696902001294993]
+      # Use the same measured post-grasp pose as milk, but rotate J6
+      # clockwise by 90 degrees before restoring it.
+      post_grasp_joint_positions: [-0.2579596634447619, 1.2133703492789778, -0.8798902891004213, 0.0, -0.3140894521888995, 0.0]
+      post_grasp_joint6_delta_rad: 1.5707963267948966
+      post_grasp_joint6_dwell_s: 2.0
+      place_joint_positions: [0.00008611836977085519, 1.260903528137023, -1.188793989125626, -0.00007344104584789517, 0.3353385978532418, -0.0000862306786227616]
+      # Turn J1 to +20 degrees before the vertical place descent.
+      joint1_position_before_release_rad: 0.3490658503988659
+      joint5_zero_before_release: true
+      place_descent_m: 0.15
+    gripper: {open_m: 0.0995, grasp_m: 0.04975}
+    path:
+      preapproach_clearance_m: 0.03
+      advance_distance_m: 0.02
+      post_final_descent_m: 0.05
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+
+  cup:
+    perception_enabled: true
+    perception_object: cup
+    observation: watch_front
+    aliases: ["杯子"]
+    enabled: true
+    calibrated: true
+    camera_right_offset_m: -0.015
+    start_handler: side_grasp
+    poses:
+      pregrasp_name: grabmilk
+      pregrasp_joint_positions: [0.0, 0.8783369460661464, -0.5027595443294866, -0.007557275661135447, -0.2352529298763157, -0.007696902001294993]
+      # [20, 77, -93, -23, 37, 24] degrees, stored in radians.
+      place_joint_positions: [0.3490658503988659, 1.3439035240356338, -1.6231562043547265, -0.4014257279586958, 0.6457718232379019, 0.4188790204786391]
+      # Descend directly from the recorded pose; do not alter J5 before release.
+      place_descent_m: 0.05
+    gripper: {open_m: 0.0995, grasp_m: 0.04995}
+    path:
+      preapproach_clearance_m: 0.03
+      advance_distance_m: 0.02
+      maintain_tcp_orientation_during_grasp: true
+      grasp_orientation_tolerance_rad: 0.02
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      orientation_tolerance_rad: 0.10
+      tool_roll_tolerance_rad: 0.10
+      # Return while holding the cup using the normal watch posture, with
+      # only J2 reduced by 20 degrees for clearance.
+      holding_return_joint2_delta_rad: -0.3490658503988659
+
+  bowl:
+    perception_enabled: true
+    perception_object: bowl
+    # Use the recorded top-view pose so detection and the vertical rim grasp
+    # share one camera/arm reference.
+    observation: watch_bowl_top
+    aliases: ["碗"]
+    enabled: true
+    calibrated: true
+    camera_right_offset_m: 0.0
+    start_handler: top_down
+    # Fixed high-left release pose; Place must not wait for rack detection.
+    place_handler: fixed_release
+    poses:
+      pregrasp_name: bowl_top
+      # Same recorded top-view pose as watch_bowl_top.  Keeping it in the
+      # recipe makes the Pick phase independent of the previous observation.
+      pregrasp_joint_positions: [-0.017453292519943295, 0.9773843811168246, -1.53588974175501, -0.05235987755982989, 1.3264502315156905, 0.06981317007977318]
+      place_name: bowl_release
+      # [20, 77, -93, -23, 37, 24] degrees, stored in radians.
+      place_joint_positions: [0.3490658503988659, 1.3439035240356338, -1.6231562043547265, -0.4014257279586958, 0.6457718232379019, 0.4188790204786391]
+      # Move vertically down 5 cm from this pose before opening the gripper.
+      place_descent_m: 0.05
+    gripper: {open_m: 0.0995, grasp_m: 0.013}
+    path:
+      # The detector converts the current bowl bounding-box width into an
+      # image-left rim target.  This scales with the detected bowl, so moving
+      # it closer/farther from the camera does not turn an edge grasp into a
+      # centre grasp.  Keep the TCP centre 80% of the detected radius left of
+      # the bowl centre, placing the jaws close to the visible rim.
+      rim_target_mode: bbox_image_left
+      rim_bbox_fraction: 0.80
+      # arm_base_link +X is forward.  Keep the vision-selected rim point, then
+      # pull the final TCP target 10 cm back toward the robot.
+      base_x_retract_m: 0.10
+      # Do not lift merely because the gripper trajectory completed.  A bowl
+      # rim must stop the real gripper at least 2 mm before its commanded gap.
+      # The live /feedback/joint_states message supplies that measured width.
+      require_gripper_contact: true
+      grasp_contact_min_excess_m: 0.002
+      grasp_contact_timeout_s: 1.0
+      # Signed Z correction: positive moves farther down, negative stops
+      # higher.  -0.05 raises the grasp contact by 5 cm to reduce descent.
+      grasp_offset_z_m: -0.05
+      preapproach_clearance_m: 0.05
+      lift_distance_m: 0.08
+      # After a verified bowl grasp, return to the usual watch pose with
+      # only J2 reduced by 20 degrees.  This keeps the held bowl clear while
+      # preserving the other recorded watch joints.
+      holding_return_joint2_delta_rad: -0.3490658503988659
+      # Preserve the TCP orientation from bowl_top rather than assuming a
+      # quaternion: use the TCP orientation recorded at that top-view pose.
+      use_pregrasp_tcp_orientation: true
+
+  fork:
+    perception_enabled: true
+    perception_object: fork
+    observation: watch_bowl_top
+    aliases: ["叉子"]
+    enabled: true
+    calibrated: true
+    camera_right_offset_m: 0.0
+    start_handler: top_down
+    place_handler: fixed_release
+    poses:
+      pregrasp_name: fork_top
+      pregrasp_joint_positions: [-0.017453292519943295, 0.9773843811168246, -1.53588974175501, -0.05235987755982989, 1.3264502315156905, 0.06981317007977318]
+      place_name: fork_release
+      place_joint_positions: [0.3490658503988659, 1.3439035240356338, -1.6231562043547265, -0.4014257279586958, 0.6457718232379019, 0.4188790204786391]
+      place_descent_m: 0.05
+    gripper: {open_m: 0.04, grasp_m: 0.0}
+    path:
+      target_axis_mode: mask_principal_axis
+      target_axis_position_fraction: 0.5
+      align_jaws_to_target_axis: true
+      jaw_axis_tcp: [0.0, 1.0, 0.0]
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      use_pregrasp_tcp_orientation: true
+      jaw_target_tcp_m: 0.0575
+      grasp_offset_z_m: 0.01
+      preapproach_clearance_m: 0.05
+      lift_distance_m: 0.08
+      require_gripper_contact: true
+      grasp_contact_min_excess_m: 0.002
+      grasp_contact_timeout_s: 1.0
+      holding_return_joint2_delta_rad: -0.3490658503988659
+
+  plate:
+    perception_enabled: true
+    perception_object: plate
+    observation: watch_front
+    aliases: ["盘子"]
+    enabled: true
+    calibrated: true
+    # No camera offset is applied yet; this value is intentionally kept at
+    # zero until the plate-centre offset is measured.
+    camera_right_offset_m: 0.0
+    start_handler: center_approach
+    poses:
+      pregrasp_name: preplate
+      pregrasp_joint_positions: [0.0022165681500327986, 0.7039087406218331, -0.6027320038837217, -0.024155356847601523, 0.18935077054886482, -1.5513533589276798]
+      pregrasp_gripper_m: 0.0
+      place_joint_positions: [0.0, 1.3980959973100577, -2.032697713335196, 0.0, 0.6349158752904972, 0.0]
+      place_gripper_m: 0.012
+      place_descent_m: 0.08
+      close_gripper_after_place: false
+    gripper: {open_m: 0.0995, grasp_m: 0.012}
+    path:
+      # The TCP advances from preplate towards the locked plate centre.
+      advance_distance_m: 0.05
+
+  rack:
+    perception_enabled: true
+    perception_object: rack
+    observation: watch_front
+    aliases: ["架子"]
+    # Commissioning mode: Pick is a single, gripper-free Cartesian approach.
+    # It is deliberately not a complete grasp/place calibration.
+    enabled: true
+    calibrated: false
+    commissioning: {mode: approach_only}
+    start_handler: target_approach
+    poses:
+      # Measured rack pre-grasp pose.
+      pregrasp_name: rackgrab
+      pregrasp_joint_positions: [0.0, 0.6423509779039931, -1.0818423368486851, 0.0, 0.8536928970279865, 0.0]
+      # Kyutech detection-guided Rack Push staging pose. The legacy recorded
+      # Rack Push remains the default; set rack_push.mode to detection_guided
+      # to use this pose and a fresh rack-centre observation.
+      preplace_joint_positions: [0.0, 0.5027769976220066, -0.253927952872655, 0.0, -0.24879668487179168, 0.0]
+    # No gripper values are used in approach_only mode.
+    gripper: {}
+    # From rackgrab, advance exactly 15 cm along the vector from TCP to the
+    # frozen stable rack target in arm_base_link.
+    path:
+      advance_distance_m: 0.15
+      post_approach_lift_m: 0.08
+      # +pi/2 was confirmed as clockwise for this robot's J6 convention.
+      joint6_delta_rad: 1.5707963267948966
+    # Dedicated /agx_pnp/watch/pull_rack action.  This does not change the
+    # legacy Rack Pick commissioning path above.
+    rack_pull:
+      # [-5, 40, -73, 8, 55, 3] degrees, measured overhead observation pose.
+      overhead_joint_positions: [-0.08726646259971647, 0.6981317007977318, -1.2740903539558606, 0.13962634015954636, 0.9599310885968813, 0.05235987755982989]
+      # [2, 89, -100, -4, 73, -87] degrees, measured at rack contact.
+      # Move here after Rack is detected; J6=-87 degrees is then held.
+      engage_joint_positions: [0.03490658503988659, 1.5533430342749532, -1.7453292519943295, -0.06981317007977318, 1.2740903539558606, -1.5184364492350666]
+      j6_hold_rad: -1.5184364492350666
+      # PullRack opens the jaws at the overhead pose and never closes them.
+      open_m: 0.0995
+      # Keep J6 within 0.57 degrees for the direct pull.
+      joint6_tolerance_rad: 0.01
+      # Hardware-tested base-frame -X retraction.  From the engagement pose,
+      # move J2 -28 degrees, J3 +30 degrees, and J4 -3 degrees while the
+      # final J1/J5/J6 values remain unchanged: [2, 61, -70, -7, 73, -87].
+      pull_joint_positions: [0.03490658503988659, 1.064650843716541, -1.2217304763960306, -0.12217304763960307, 1.2740903539558606, -1.5184364492350666]
+      # After the rack clears, raise/retract by reducing J2 another 20
+      # degrees before Home; this avoids dragging the rack during departure.
+      post_pull_joint_positions: [0.03490658503988659, 0.7155849933176751, -1.2217304763960306, -0.12217304763960307, 1.2740903539558606, -1.5184364492350666]
+      # Document the requested base-frame -X retraction distance.
+      pull_toward_arm_m: 0.10
+    # Dedicated /agx_pnp/watch/push_rack action.  It uses only these recorded
+    # poses: move to start, close the gripper, then move to finish.
+    rack_push:
+      mode: recorded
+      # [0, 20, -21, 4, 6, -3] degrees.
+      start_joint_positions: [0.0, 0.3490658503988659, -0.3665191429188092, 0.06981317007977318, 0.10471975511965978, -0.05235987755982989]
+      # [0, 86, -53, 4, -28, -3] degrees.
+      finish_joint_positions: [0.0, 1.5009831567151235, -0.9250245035569946, 0.06981317007977318, -0.4886921905584123, -0.05235987755982989]
+      gripper_close_m: 0.0
+      # Optional detection-guided mode values. They are inactive while mode is
+      # recorded, preserving the original PushRack action behavior.
+      tool_axis_tcp: [0.0, 0.0, 1.0]
+      push_distance_m: 0.13
+
+  spoon:
+    perception_enabled: true
+    perception_object: spoon
+    observation: watch_front
+    aliases: ["勺子"]
+    enabled: false
+    # May be selected to obtain spoon + rack detections; no Pick/Place recipe.
+    selection_enabled: true
+    calibrated: false
+    start_handler: ""
+    poses: {pregrasp_joint_positions: []}
+    gripper: {open_m: null, grasp_m: null}
+    path: {preapproach_clearance_m: null, advance_distance_m: null}

@@ -1,0 +1,8 @@
+# Pull the currently visible rack using a dedicated, calibrated sequence.
+# The action acquires its own fresh stable rack target; no goal fields needed.
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

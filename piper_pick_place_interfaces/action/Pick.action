@@ -1,0 +1,8 @@
+# Object to select, observe, lock, and grasp as one action.
+string object_name
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

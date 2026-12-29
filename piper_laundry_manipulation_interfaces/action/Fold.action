@@ -1,0 +1,14 @@
+# Fold workflow: move to the configured posture, align 18 cm from a point 4 cm
+# above the collar centre, open the gripper, descend 3.5 cm, close, lift 20 cm,
+# set J1 to -25 then -10 degrees, and release. It then moves to the configured
+# second view pose, reacquires crumpled_shirt, approaches a point 10 cm below
+# its centre with a 10 cm standoff, descends 3 cm, grasps, lifts 23 cm, moves
+# 20 cm along the current TCP local +Z axis, sets J4 and J5 to 0 degrees,
+# opens the gripper, then returns to MoveIt's home joint pose.
+# The goal has no fields.
+---
+bool goal_reached
+string failed_step
+string reason
+---
+string state

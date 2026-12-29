@@ -1,0 +1,131 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="agx_arm">
+  <xacro:arg name="arm_type" default="piper" />
+  <xacro:arg name="effector_type" default="none" />
+  <xacro:arg name="revo2_type" default="left" />
+  <xacro:arg name="initial_positions_file" default="initial_positions.yaml" />
+  <xacro:arg name="tcp_offset_xyz" default="0 0 0" />
+  <xacro:arg name="tcp_offset_rpy" default="0 0 0" />
+  <xacro:arg name="table_size_x" default="1.2" />
+  <xacro:arg name="table_size_y" default="0.8" />
+  <xacro:arg name="table_thickness" default="0.04" />
+  <xacro:arg name="table_top_z" default="0.0" />
+  <!-- Collision proxies for the mobile robot on which the arm is mounted. -->
+  <xacro:arg name="include_mobile_base_collision" default="true" />
+
+  <xacro:property name="arm_type" value="$(arg arm_type)" />
+  <xacro:property name="flange_link" value="${'link7' if arm_type == 'nero' else 'link6'}" />
+  <xacro:property name="table_thickness_value" value="$(arg table_thickness)" />
+  <xacro:property name="table_top_z_value" value="$(arg table_top_z)" />
+
+  <xacro:if value="$(eval effector_type == 'agx_gripper')">
+    <xacro:include filename="$(find agx_arm_description)/agx_arm_urdf/$(arg arm_type)/urdf/$(arg arm_type)_with_gripper_description.xacro" />
+  </xacro:if>
+
+  <xacro:if value="$(eval effector_type == 'revo2' and revo2_type == 'left')">
+    <xacro:include filename="$(find agx_arm_description)/agx_arm_urdf/$(arg arm_type)/urdf/$(arg arm_type)_with_left_revo2_description.xacro" />
+  </xacro:if>
+  <xacro:if value="$(eval effector_type == 'revo2' and revo2_type == 'right')">
+    <xacro:include filename="$(find agx_arm_description)/agx_arm_urdf/$(arg arm_type)/urdf/$(arg arm_type)_with_right_revo2_description.xacro" />
+  </xacro:if>
+
+  <xacro:if value="$(eval effector_type == 'none')">
+    <xacro:include filename="$(find agx_arm_description)/agx_arm_urdf/$(arg arm_type)/urdf/$(arg arm_type)_description.urdf" />
+  </xacro:if>
+
+  <!-- TCP link: fixed offset from flange for MoveIt planning target -->
+  <link name="tcp_link" />
+  <joint name="tcp_joint" type="fixed">
+    <parent link="${flange_link}" />
+    <child link="tcp_link" />
+    <origin xyz="$(arg tcp_offset_xyz)" rpy="$(arg tcp_offset_rpy)" />
+  </joint>
+
+  <!-- Fixed tabletop collision. Its top surface is table_top_z in arm_base_link. -->
+  <link name="table_collision_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="$(arg table_size_x) $(arg table_size_y) $(arg table_thickness)" />
+      </geometry>
+      <material name="table_collision_material">
+        <color rgba="0.45 0.30 0.18 0.35" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="$(arg table_size_x) $(arg table_size_y) $(arg table_thickness)" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="table_collision_joint" type="fixed">
+    <parent link="arm_base_link" />
+    <child link="table_collision_link" />
+    <origin
+      xyz="0 0 ${float(table_top_z_value) - float(table_thickness_value) / 2.0}"
+      rpy="0 0 0" />
+  </joint>
+
+  <!--
+    The MoveIt model is normally generated for the arm alone.  These fixed
+    collision proxies put the mobile platform into the planning scene as
+    obstacles, using the same arm_base_link frame as the real mount:
+      arm_base_link -> baseup_link is approximately z=0.445 m.
+    They have no visual geometry, so they do not change RViz appearance, but
+    the planning scene will reject trajectories that enter the platform,
+    lidar, or camera volumes.
+  -->
+  <xacro:if value="$(arg include_mobile_base_collision)">
+    <link name="mobile_base_collision_link">
+      <collision>
+        <origin xyz="-0.037 0 -0.445" rpy="0 0 0" />
+        <geometry>
+          <cylinder radius="0.30" length="0.10" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="mobile_base_collision_joint" type="fixed">
+      <parent link="arm_base_link" />
+      <child link="mobile_base_collision_link" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
+    </joint>
+
+    <link name="mobile_lidar_collision_link">
+      <collision>
+        <origin xyz="0.100 0 -0.4115" rpy="0 0 0" />
+        <geometry>
+          <cylinder radius="0.038" length="0.041" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="mobile_lidar_collision_joint" type="fixed">
+      <parent link="arm_base_link" />
+      <child link="mobile_lidar_collision_link" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
+    </joint>
+
+    <link name="mobile_camera_collision_link">
+      <collision>
+        <origin xyz="0.112 0 0.827" rpy="0 0 0" />
+        <geometry>
+          <box size="0.06 0.12 0.06" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="mobile_camera_collision_joint" type="fixed">
+      <parent link="arm_base_link" />
+      <child link="mobile_camera_collision_link" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
+    </joint>
+  </xacro:if>
+
+  <xacro:include filename="agx_arm.ros2_control.xacro" />
+  <xacro:agx_arm_ros2_control
+    name="FakeSystem"
+    initial_positions_file="$(arg initial_positions_file)"
+    arm_type="$(arg arm_type)"
+    effector_type="$(arg effector_type)"
+    revo2_type="$(arg revo2_type)"
+  />
+</robot>

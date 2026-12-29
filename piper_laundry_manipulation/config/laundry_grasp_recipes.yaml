@@ -1,0 +1,15 @@
+# Laundry object recipe registry.
+#
+# The YOLO checkpoint (laundrynest.pt) has exactly these three perception classes.
+object_recipes:
+  basket:
+    perception_enabled: true
+    perception_object: basket
+
+  collar:
+    perception_enabled: true
+    perception_object: collar
+
+  crumpled_shirt:
+    perception_enabled: true
+    perception_object: crumpled_shirt

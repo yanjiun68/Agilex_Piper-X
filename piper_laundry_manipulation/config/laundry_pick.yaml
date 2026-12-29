@@ -1,0 +1,75 @@
+agx_laundry_grab_coordinator:
+  ros__parameters:
+    arm_group: arm
+    planning_frame: arm_base_link
+    end_effector_link: tcp_link
+    object_target_topic_prefix: /agx_laundry/objects/
+    object_target_topic_suffix: /target_pose
+    object_stable_topic_suffix: /stable
+    # Empty means the packaged laundry_grasp_recipes.yaml is used.
+    grasp_recipes_path: ""
+    observation_config_path: ""
+    joint_state_topic: /feedback/joint_states
+    gripper_action: /gripper_controller/follow_joint_trajectory
+    cartesian_service: /compute_cartesian_path
+    execute_action: /execute_trajectory
+    planning_time_s: 6.0
+    velocity_scale: 0.30
+    acceleration_scale: 0.15
+    # Do not use a stable pose if the detector has not refreshed it recently.
+    target_max_age_s: 2.0
+    cartesian_step_m: 0.005
+    cartesian_min_fraction: 0.95
+    cartesian_jump_threshold: 0.0
+
+    gripper_open_m: 0.0995
+    gripper_closed_m: 0.0
+    gripper_motion_s: 2.0
+
+    workspace_min: [-1.20, -1.20, -0.50]
+    workspace_max: [1.20, 1.20, 1.50]
+    tcp_workspace_min: [0.15, -0.45, -0.50]
+    tcp_workspace_max: [0.65, 0.45, 0.60]
+
+    # /agx_laundry/fold first moves here, then aligns to a newly detected
+    # collar centre shifted 4 cm upward in arm_base_link Z. It opens the
+    # gripper, moves vertically down to grasp, closes, and moves vertically up.
+    fold_joint_positions: [0.0, 0.6527705935383993, -1.0398148084606618, 0.0, 0.8306370976091413, 0.0]
+    fold_collar_standoff_m: 0.18
+    fold_collar_vertical_offset_m: 0.04
+    fold_collar_target_timeout_s: 15.0
+    fold_grasp_descent_m: 0.035
+    fold_grasp_lift_m: 0.20
+    # After lifting: set absolute J1 to -25 degrees, then move to -10 degrees
+    # before opening the gripper.
+    fold_post_lift_joint1_first_rad: -0.4363323129985824
+    fold_post_lift_joint1_final_rad: -0.17453292519943295
+    # Joint pose entered after the final collar-release gripper-open command; J1 is -36 degrees.
+    fold_post_release_joint_positions: [-0.6283185307179586, 1.0010161391888277, -1.2834453187465502, 0.0, 0.9950820197320471, 0.0]
+    # Reacquire crumpled_shirt here. Its grasp reference is 10 cm below the
+    # detected centre; approach from a 10 cm standoff, descend 3 cm, lift 23 cm,
+    # then move 20 cm along the TCP's local +Z axis, set J4 and J5 to 0 degrees,
+    # and open the gripper.
+    fold_crumpled_shirt_standoff_m: 0.10
+    fold_crumpled_shirt_vertical_offset_m: -0.10
+    fold_crumpled_shirt_descent_m: 0.03
+    fold_crumpled_shirt_lift_m: 0.23
+    fold_crumpled_shirt_tcp_forward_m: 0.20
+    fold_post_crumpled_shirt_forward_joint4_rad: 0.0
+    fold_post_crumpled_shirt_forward_joint5_rad: 0.0
+
+    # /agx_laundry/pick_basket: observe a fresh crumpled_shirt from this pose,
+    # stop 2 cm on the camera side of its measured depth point, close the
+    # gripper, then carry it to the post-grasp pose.
+    pick_basket_joint_positions: [0.0, 0.9126326658678349, -0.6845879458022559, 0.0, 0.7838622736556933, 0.0]
+    pick_basket_target_timeout_s: 15.0
+    pick_basket_preapproach_m: 0.02
+    pick_basket_post_grasp_joint_positions: [0.0, 0.660816561390093, -0.690050826360998, 0.0, 0.16913985781077048, 0.0]
+
+    # /agx_laundry/pick_washer: observe a fresh crumpled_shirt from this pose,
+    # open the gripper, approach from 13 cm and then 2 cm on the camera side,
+    # close the gripper, return here, then return home.
+    pick_washer_joint_positions: [0.0, 1.3541486067448405, -1.1602425268482706, 0.0, 0.5183802411348358, 0.0]
+    pick_washer_target_timeout_s: 15.0
+    pick_washer_approach_m: 0.13
+    pick_washer_preapproach_m: 0.02

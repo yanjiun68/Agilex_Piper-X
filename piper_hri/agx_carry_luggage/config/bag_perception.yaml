@@ -1,0 +1,26 @@
+agx_carry_luggage_detector:
+  ros__parameters:
+    model_path: ""
+    target_classes: ["paper bag handle"]
+    confidence: 0.05
+    border_margin_ratio: 0.03
+    min_bbox_area_ratio: 0.01
+    detection_rate_hz: 10.0
+    inference_size: 416
+    base_frame: arm_base_link
+    target_frame: agx_carry_luggage_tracked_handle
+    depth_window_px: 10
+    grasp_point_y_ratio: 0.42
+    box_thickness: 4
+    label_font_scale: 0.9
+    label_thickness: 2
+    lock_duration_s: 3.0
+    min_depth_m: 0.10
+    max_depth_m: 1.20
+    stable_samples: 8
+    stable_position_tolerance_m: 0.015
+    detection_timeout_s: 0.7
+    # Overridden from pick.yaml by Step 2 so the display and Step 3 agree.
+    workspace_min: [0.15, -0.45, 0.02]
+    workspace_max: [0.65, 0.45, 0.60]
+    publish_debug_image: true

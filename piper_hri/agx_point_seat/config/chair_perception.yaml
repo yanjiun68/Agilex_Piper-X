@@ -1,0 +1,34 @@
+agx_point_seat_detector:
+  ros__parameters:
+    model_path: ""
+    # The supplied model labels the blue stool-like seat as class "0" and the
+    # brown chair as "chair"; both are valid seat targets.
+    target_classes: ["chair", "0"]
+    confidence: 0.25
+    # Partial chairs at the image edge remain selectable; Cartesian safety is
+    # enforced later using aligned depth and base/TCP workspace bounds.
+    border_margin_ratio: -0.01
+    min_bbox_area_ratio: 0.01
+    detection_rate_hz: 10.0
+    inference_size: 320
+    color_topic: /arm_camera/arm_camera/color/image_raw
+    depth_topic: /arm_camera/arm_camera/aligned_depth_to_color/image_raw
+    camera_info_topic: /arm_camera/arm_camera/color/camera_info
+    base_frame: arm_base_link
+    depth_window_px: 10
+    # Chair pointing target is the centre of the detected seat/chair box.
+    grasp_point_y_ratio: 0.0
+    box_thickness: 4
+    label_font_scale: 0.9
+    label_thickness: 2
+    lock_duration_s: 3.0
+    min_depth_m: 0.10
+    max_depth_m: 1.20
+    stable_samples: 8
+    # Pointing tolerates chair-box/depth jitter better than grasping.
+    stable_position_tolerance_m: 0.04
+    detection_timeout_s: 0.7
+    # Overridden from point.yaml by Step 2 so the display and Step 3 agree.
+    workspace_min: [-1.20, -1.20, -0.50]
+    workspace_max: [1.20, 1.20, 1.50]
+    publish_debug_image: true
