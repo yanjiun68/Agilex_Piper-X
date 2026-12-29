@@ -172,12 +172,15 @@ object_recipes:
       place_descent_m: 0.05
     gripper: {open_m: 0.04, grasp_m: 0.0}
     path:
+      # Segment the fork inside its YOLO box and grasp halfway along its
+      # major axis, yawing the TCP so the jaws close across the handle.
       target_axis_mode: mask_principal_axis
       target_axis_position_fraction: 0.5
       align_jaws_to_target_axis: true
       jaw_axis_tcp: [0.0, 1.0, 0.0]
       tool_axis_tcp: [0.0, 0.0, 1.0]
       use_pregrasp_tcp_orientation: true
+      # Offset from tcp_link to the jaw contact point along tool_axis_tcp.
       jaw_target_tcp_m: 0.0575
       grasp_offset_z_m: 0.01
       preapproach_clearance_m: 0.05

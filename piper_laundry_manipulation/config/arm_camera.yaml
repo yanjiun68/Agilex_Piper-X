@@ -1,12 +1,15 @@
 # Eye-in-hand D435 used by laundry perception.  The launch assigns it the
 # unique namespace/name arm_camera, so its topics are /arm_camera/arm_camera/*.
+# Enabled streams (IMU disabled to reduce USB bandwidth).
 enable_color: true
 enable_depth: true
 enable_gyro: false
 enable_accel: false
+# Align depth frames onto the RGB pixel grid for YOLO bbox depth lookup.
 align_depth.enable: true
 # realsense2_camera prefixes this with the camera name, yielding
 # arm_camera_link, which matches camera_extrinsics.yaml's child frame.
 base_frame_id: link
+# Stream profiles formatted as WIDTHxHEIGHTxFPS.
 rgb_camera.color_profile: 640x480x30
 depth_module.depth_profile: 640x480x30

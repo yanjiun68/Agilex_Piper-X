@@ -377,6 +377,7 @@ class PnPObjectPoseNode(Node):
         return detections
 
     def axis_position_fraction(self, name):
+        """Return target_axis_position_fraction when mask_principal_axis is enabled, else None."""
         recipe = getattr(self, 'recipes', {}).get(name, {})
         path = recipe.get('path', {}) if isinstance(recipe, dict) else {}
         if str(path.get('target_axis_mode', '')).strip() != 'mask_principal_axis':
@@ -384,6 +385,7 @@ class PnPObjectPoseNode(Node):
         return float(path.get('target_axis_position_fraction', 0.5))
 
     def detection_axes(self, image, detections):
+        """Estimate principal axes for detections whose recipes enable axis grasping."""
         axes = {}
         for name, detection in detections.items():
             fraction = self.axis_position_fraction(name)

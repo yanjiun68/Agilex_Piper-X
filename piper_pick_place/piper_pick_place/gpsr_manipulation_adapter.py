@@ -70,6 +70,7 @@ class GpsrManipulationAdapter(Node):
             callback_group=self.callback_group)
 
     def reserve_goal(self):
+        """Claim exclusive adapter execution; return False if another goal is active."""
         with self.state_lock:
             if self.goal_reserved:
                 return False
@@ -77,10 +78,12 @@ class GpsrManipulationAdapter(Node):
             return True
 
     def release_goal(self):
+        """Release the adapter's single-goal reservation."""
         with self.state_lock:
             self.goal_reserved = False
 
     def accept_pick(self, goal):
+        """Accept a non-empty pick request; any supplied object_pose is only advisory."""
         if not goal.object_id.strip():
             self.get_logger().warning('Rejecting pick with an empty object_id')
             return GoalResponse.REJECT
@@ -91,6 +94,7 @@ class GpsrManipulationAdapter(Node):
         return GoalResponse.ACCEPT if self.reserve_goal() else GoalResponse.REJECT
 
     def accept_place(self, goal):
+        """Reject explicit target poses and mismatched object_ids before reserving."""
         if pose_is_specified(goal.target_pose):
             self.get_logger().warning(
                 'Rejecting target_pose: AGX Place uses a calibrated object recipe')
@@ -124,6 +128,7 @@ class GpsrManipulationAdapter(Node):
         return result
 
     async def await_legacy_result(self, goal_handle, client, legacy_goal, feedback_type):
+        """Forward a goal to a PnP action server, relay feedback, and enforce cancel/timeout."""
         if not client.wait_for_server(timeout_sec=5.0):
             return None, 'calibrated AGX PnP action server is unavailable'
 
@@ -152,6 +157,7 @@ class GpsrManipulationAdapter(Node):
         return result_future.result().result, ''
 
     async def execute_pick(self, goal_handle):
+        """Delegate PickObject to /agx_pnp/watch/pick and track held_object_id."""
         object_id = goal_handle.request.object_id.strip().lower()
         try:
             legacy_goal = Pick.Goal()
@@ -180,6 +186,7 @@ class GpsrManipulationAdapter(Node):
             self.release_goal()
 
     async def execute_place(self, goal_handle):
+        """Delegate PlaceObject to /agx_pnp/watch/place and clear held_object_id."""
         try:
             legacy_result, error = await self.await_legacy_result(
                 goal_handle, self.place_client, Place.Goal(), PlaceObject.Feedback)
@@ -206,6 +213,7 @@ class GpsrManipulationAdapter(Node):
 
 
 def main(args=None):
+    """Run the GPSR manipulation adapter with a multi-threaded executor."""
     rclpy.init(args=args)
     node = GpsrManipulationAdapter()
     executor = MultiThreadedExecutor(num_threads=4)

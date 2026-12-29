@@ -35,6 +35,7 @@ OBS = load_mapping(ROOT / 'config/restaurant_observation.yaml', 'observation_pos
 
 
 def pose(x=0.5, y=0.0, z=0.2, stamp=1):
+    """Build an arm_base_link PoseStamped test fixture with unit orientation."""
     result = PoseStamped()
     result.header.frame_id = 'arm_base_link'
     result.header.stamp.sec = stamp
@@ -45,6 +46,7 @@ def pose(x=0.5, y=0.0, z=0.2, stamp=1):
 
 class Host(SideGraspStrategy, TopDownStrategy, FruitAimStrategy,
            ObservationMixin, MotionMixin):
+    """In-memory mock host recording motion commands without ROS or hardware."""
     respond = staticmethod(Coordinator.respond)
     fresh_stable_target = Coordinator.fresh_stable_target
     on_object_target = Coordinator.on_object_target
@@ -141,6 +143,7 @@ class Host(SideGraspStrategy, TopDownStrategy, FruitAimStrategy,
 
 @pytest.mark.parametrize('name', ['milk', 'cup'])
 def test_shared_grabmilk_pregrasp_is_used(name):
+    # Verify milk and cup run the full side-grasp command sequence using shared grabmilk pregrasp.
     host = Host(name)
     host.run_side_grasp()
     assert host.stage == 'HOLDING', host.states
@@ -159,6 +162,7 @@ def test_shared_grabmilk_pregrasp_is_used(name):
 
 
 def test_calibration_values_and_distance_semantics_preserved():
+    # Regression guard locking calibrated watch_front, grabmilk, and milk/cup gripper widths.
     assert observation_pose(OBS, 'watch_front') == [
         0.0019024088846738192,
         0.8625940762131575,
@@ -245,6 +249,7 @@ def test_requested_side_grasps_allow_free_joint5_but_hold_tcp_orientation():
 
 
 def test_recipe_changes_drive_milk_and_new_can_without_name_branch():
+    # Verify side_grasp uses recipe geometry generically with no hardcoded object-name branches.
     for name in ('milk', 'can'):
         host = Host(name)
         host.recipes[name] = copy.deepcopy(RECIPES['milk'])
@@ -329,6 +334,7 @@ def test_requested_fruits_share_chips_side_grasp_geometry(name, grasp_m):
 
 
 def test_top_alignment_keeps_xy_error_separate_from_tool_tilt():
+    # Verify top_alignment_error reports XY offset, Z standoff, and tool tilt independently.
     host = Host('lemon')
     transform = TransformStamped()
     transform.transform.translation.x = 0.5
@@ -347,6 +353,7 @@ def test_top_alignment_keeps_xy_error_separate_from_tool_tilt():
 
 
 def test_fruit_tcp_target_refresh_rejects_pre_alignment_samples():
+    # Verify fresh target locking ignores pre-alignment and duplicate-timestamp frames.
     host = Host('lemon')
     targets = iter([pose(stamp=9), pose(stamp=10), pose(stamp=10), pose(stamp=11)])
     host.fresh_stable_target = lambda _name: next(targets)
@@ -385,6 +392,7 @@ def test_prepare_moves_without_initial_detection_then_rejects_old_data(monkeypat
 
 
 def test_prepare_timeout_is_retryable_and_does_not_grasp(monkeypatch):
+    # Verify prepare timeout resets cleanly to IDLE without issuing any grasp command.
     host = Host()
     host.reset_observations_client.call_async = lambda request: S(success=True)
     host.wait_future = lambda result, timeout: result
@@ -414,6 +422,7 @@ def test_apple_top_down_simulated_geometry_only():
 
 
 def test_fixed_joint_guard_rejects_bad_trajectory_without_execution():
+    # Verify move_joint1_joint2_joint3_only aborts before execution if J4 moves past tolerance.
     host = Host()
     host.base_move_goal = lambda: MoveGroup.Goal()
     host.wait_future = lambda result, timeout: result

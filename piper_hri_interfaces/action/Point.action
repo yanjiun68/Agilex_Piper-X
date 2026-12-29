@@ -1,8 +1,12 @@
 # Chair detection starts automatically.  This action waits for its current
 # stable-and-locked target and freezes that target for the pointing motion.
 ---
+# True when the pointing motion completes and the arm returns to MoveIt home.
 bool goal_reached
+# Coordinator state where execution failed or rejected (empty on success).
 string failed_step
+# Human-readable outcome or failure reason.
 string reason
 ---
+# Current coordinator state name (e.g. POINT_WAIT_CHAIR, POINT_AIM_AT_CHAIR).
 string state

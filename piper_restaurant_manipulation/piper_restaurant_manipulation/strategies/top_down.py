@@ -5,7 +5,10 @@ from geometry_msgs.msg import PoseStamped
 
 
 class TopDownStrategy:
+    """Vertical top-down strategy: pregrasp, above-target hover, Cartesian descent, grasp, lift."""
+
     def run_top_down_grasp(self):
+        """Execute the calibrated top-down grasp sequence for self.locked_object."""
         # 通用顶抓：在目标正上方停住，再垂直下探、夹紧并抬升。
         try:
             name = self.locked_object

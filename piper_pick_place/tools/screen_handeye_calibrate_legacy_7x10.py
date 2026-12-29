@@ -38,6 +38,7 @@ OFFSETS = [
 
 
 def transform_matrix(translation, quaternion):
+    """Build a 4x4 homogeneous matrix from translation and [x, y, z, w] quaternion."""
     x, y, z, w = quaternion
     rotation = np.array([
         [1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w)],
@@ -48,15 +49,18 @@ def transform_matrix(translation, quaternion):
 
 
 def tf_matrix(msg: TransformStamped):
+    """Convert a TransformStamped message into a 4x4 homogeneous matrix."""
     t, q = msg.transform.translation, msg.transform.rotation
     return transform_matrix([t.x, t.y, t.z], [q.x, q.y, q.z, q.w])
 
 
 def rotation_angle(rotation):
+    """Return the geodesic rotation angle in radians for a 3x3 rotation matrix."""
     return math.acos(np.clip((np.trace(rotation) - 1.0) / 2.0, -1.0, 1.0))
 
 
 def matrix_to_xyz_rpy(matrix):
+    """Extract translation [x, y, z] and ZYX Euler angles [roll, pitch, yaw] from a 4x4 matrix."""
     rotation = matrix[:3, :3]
     pitch = math.atan2(-rotation[2, 0], math.hypot(rotation[0, 0], rotation[1, 0]))
     if abs(math.cos(pitch)) > 1e-8:
@@ -68,6 +72,8 @@ def matrix_to_xyz_rpy(matrix):
 
 
 class Calibrator(Node):
+    """Legacy automated calibrator for a 7x10 (18.09 mm square) DICT_5X5_100 screen board."""
+
     def __init__(self):
         super().__init__('screen_handeye_calibrator')
         self.cb = ReentrantCallbackGroup(); self.bridge = CvBridge()
@@ -115,6 +121,7 @@ class Calibrator(Node):
         return bool(result and result.result.error_code.val == MoveItErrorCodes.SUCCESS)
 
     def capture_pose(self):
+        """Average 8 IPPE detections via median translation and pair with base->link6 TF."""
         estimates = []
         deadline = time.monotonic() + 8.0
         while len(estimates) < 8 and time.monotonic() < deadline:
@@ -145,6 +152,7 @@ class Calibrator(Node):
         return base_to_gripper, target_to_camera
 
     def solve(self):
+        """Benchmark five OpenCV hand-eye solvers and return the lowest-RMS result."""
         rotations_g2b = [sample[0][:3, :3] for sample in self.samples]
         translations_g2b = [sample[0][:3, 3] for sample in self.samples]
         rotations_t2c = [sample[1][:3, :3] for sample in self.samples]
@@ -167,6 +175,7 @@ class Calibrator(Node):
                 reference = base_targets[0][:3, :3]
                 rot_rms = math.sqrt(np.mean([
                     rotation_angle(reference.T @ m[:3, :3]) ** 2 for m in base_targets]))
+                # Combined consistency score weighting 1 rad rotation RMS as 0.1 m translation.
                 score = trans_rms + 0.1 * rot_rms
                 results.append((score, name, x, trans_rms, rot_rms))
             except cv2.error as exc:
@@ -178,6 +187,7 @@ class Calibrator(Node):
         return results[0]
 
     def run(self):
+        """Step through OFFSETS with plan-only checks, solve extrinsics, and return to READY."""
         try:
             if not self.move.wait_for_server(timeout_sec=20.0):
                 raise RuntimeError('/move_action unavailable')

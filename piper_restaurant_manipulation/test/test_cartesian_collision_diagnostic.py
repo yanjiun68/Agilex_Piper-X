@@ -36,6 +36,7 @@ def response(fraction):
 
 
 class Host(MotionMixin):
+    """Minimal MotionMixin host that fails if execute_client is ever touched."""
 
     def __init__(self, responses):
         self.cancelled = False
@@ -66,6 +67,7 @@ class Host(MotionMixin):
 
 
 def test_low_collision_aware_fraction_gets_plan_only_comparison():
+    # Verify a collision-blocked path triggers a non-executed diagnostic plan without collision checks.
     host = Host([response(0.75), response(1.0)])
     destination = PoseStamped()
     destination.header.frame_id = 'arm_base_link'
@@ -82,6 +84,7 @@ def test_low_collision_aware_fraction_gets_plan_only_comparison():
 
 
 def test_two_low_fractions_report_ik_or_joint_limit_possibility():
+    # Verify incomplete paths even with collisions disabled direct diagnosis to IK/joint limits.
     host = Host([response(0.75), response(0.80)])
 
     assert host.move_cartesian(PoseStamped()) is False

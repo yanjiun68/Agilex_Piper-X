@@ -1,7 +1,12 @@
+# Grasp the currently locked bag-handle target.
 # The bag-handle target is selected and locked before this action is called.
 ---
+# True when the bag is grasped and the arm has returned to the ready pose.
 bool goal_reached
+# Coordinator state where execution failed or rejected (empty on success).
 string failed_step
+# Human-readable outcome or failure reason.
 string reason
 ---
+# Current coordinator state name (e.g. BAG_MOVE_PREGRASP, BAG_CARTESIAN_APPROACH).
 string state

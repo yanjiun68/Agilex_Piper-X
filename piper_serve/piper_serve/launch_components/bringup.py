@@ -4,6 +4,7 @@ from piper_serve.launch_components import perception, robot, task
 
 
 def generate_launch_description():
+    """Compose robot, perception, and task launches gated on camera and ready state."""
     return compose_ready_bringup(
         package='piper_serve',
         robot=robot.generate_launch_description,

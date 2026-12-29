@@ -3,12 +3,16 @@ from enum import Enum
 
 
 class WorkflowState(str, Enum):
+    """Generic terminal/idle states shared across coordinator workflows."""
+
     IDLE = 'IDLE'
     ERROR = 'ERROR'
     CANCELLED = 'CANCELLED'
 
 
 class PickBasketStep(str, Enum):
+    """Ordered state labels for picking a shirt from the laundry basket."""
+
     MOVING_TO_OBSERVATION = 'PICK_BASKET_MOVING_TO_OBSERVATION_POSE'
     RESETTING_OBSERVATION = 'PICK_BASKET_RESETTING_CRUMPLED_SHIRT_OBSERVATION'
     WAITING_FOR_TARGET = 'PICK_BASKET_WAITING_FOR_FRESH_CRUMPLED_SHIRT'
@@ -19,6 +23,8 @@ class PickBasketStep(str, Enum):
 
 
 class PickWasherStep(str, Enum):
+    """Ordered state labels for picking a shirt from the washing machine."""
+
     MOVING_TO_OBSERVATION = 'PICK_WASHER_MOVING_TO_OBSERVATION_POSE'
     RESETTING_OBSERVATION = 'PICK_WASHER_RESETTING_CRUMPLED_SHIRT_OBSERVATION'
     WAITING_FOR_TARGET = 'PICK_WASHER_WAITING_FOR_FRESH_CRUMPLED_SHIRT'
@@ -30,6 +36,8 @@ class PickWasherStep(str, Enum):
 
 
 class PlaceStep(str, Enum):
+    """Ordered state labels for the fixed two-pose Place workflow."""
+
     MOVING_TO_PRE_RELEASE = 'PLACE_MOVING_TO_PRE_RELEASE'
     MOVING_TO_RELEASE = 'PLACE_MOVING_TO_RELEASE'
     OPENING_GRIPPER = 'PLACE_OPENING_GRIPPER'

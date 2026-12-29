@@ -31,6 +31,7 @@ def setup_can(context):
                 f'CAN interface {interface} was not found. Connect the gs_usb adapter first.')
         return result.stdout
 
+    # Skip sudo reconfiguration when the interface is already UP at the requested bitrate.
     current = details()
     is_up = 'state UP' in current
     match = re.search(r'\bbitrate\s+(\d+)\b', current)
@@ -42,6 +43,7 @@ def setup_can(context):
     print(
         f'[CAN] Configuring {interface}: up={is_up}, '
         f'bitrate={current_bitrate} (sudo required)...')
+    # Cache sudo credentials once so subsequent non-interactive ip link calls succeed.
     subprocess.run(['sudo', '-v'], check=True)
     for command in (
         ['sudo', '-n', 'ip', 'link', 'set', interface, 'down'],
@@ -86,6 +88,8 @@ def generate_launch_description():
               'arm_type', default_value='piper', choices=['piper']),
           DeclareLaunchArgument('speed_percent',default_value='30'),
           DeclareLaunchArgument('tcp_offset',default_value='[0.0, 0.0, 0.085, 0.0, 0.0, 0.0]')]
+    # Run CAN setup before including the arm + MoveIt launch; disable auto_control_gate
+    # because laundry bringup owns observation movement sequencing.
     include=IncludeLaunchDescription(PythonLaunchDescriptionSource(source),launch_arguments={
         'can_port':LaunchConfiguration('can_port'),'arm_type':LaunchConfiguration('arm_type'),
         'auto_enable': LaunchConfiguration('auto_enable'),

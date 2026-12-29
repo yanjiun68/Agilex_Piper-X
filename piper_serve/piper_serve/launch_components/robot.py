@@ -1,3 +1,4 @@
+"""Robot launch component: CAN interface setup, AGX arm MoveIt bringup, and ready pose."""
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -11,11 +12,13 @@ import subprocess
 
 
 def setup_can(context):
+    """Bring up and verify the SocketCAN interface when auto_can is enabled."""
     if LaunchConfiguration('auto_can').perform(context).lower() != 'true':
         return []
 
     interface = LaunchConfiguration('can_port').perform(context)
     bitrate = LaunchConfiguration('can_bitrate').perform(context)
+    # Guard arguments before passing them to privileged ip-link commands.
     if not re.fullmatch(r'[A-Za-z0-9_.-]+', interface):
         raise RuntimeError(f'Invalid CAN interface name: {interface!r}')
     if not bitrate.isdigit() or int(bitrate) <= 0:
@@ -39,6 +42,7 @@ def setup_can(context):
     is_up = link_is_up(current)
     match = re.search(r'\bbitrate\s+(\d+)\b', current)
     current_bitrate = int(match.group(1)) if match else None
+    # Skip sudo reconfiguration when the interface is already UP at the target bitrate.
     if is_up and current_bitrate == int(bitrate):
         print(f'[CAN] {interface} already UP at {bitrate} bit/s')
         return []
@@ -64,6 +68,7 @@ def setup_can(context):
     return []
 
 def generate_launch_description():
+    """Launch SocketCAN setup, AGX Piper MoveIt stack, and optional startup ready move."""
     pkg = get_package_share_directory('piper_serve')
     source=os.path.join(get_package_share_directory('agx_arm_ctrl'),'launch','start_single_agx_arm_moveit.launch.py')
     args=[DeclareLaunchArgument('auto_can',default_value='true', choices=['true','false']),
@@ -74,6 +79,7 @@ def generate_launch_description():
               'arm_type', default_value='piper', choices=['piper']),
           DeclareLaunchArgument('speed_percent',default_value='30'),
           DeclareLaunchArgument('tcp_offset',default_value='[0.0, 0.0, 0.085, 0.0, 0.0, 0.0]')]
+    # Disable the shared control gate; readiness is latched by wipe_ready_node instead.
     include=IncludeLaunchDescription(PythonLaunchDescriptionSource(source),launch_arguments={
         'can_port':LaunchConfiguration('can_port'),'arm_type':LaunchConfiguration('arm_type'),
         'effector_type':'agx_gripper','follow':'true','speed_percent':LaunchConfiguration('speed_percent'),

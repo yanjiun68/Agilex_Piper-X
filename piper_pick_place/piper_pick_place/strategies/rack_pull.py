@@ -15,6 +15,7 @@ class RackPullStrategy:
                 f'{phase}; refusing rack pull')
 
     def run_rack_pull(self):
+        """Engage rack, retract via J2/J3/J4 holding J6, raise J2, and return home."""
         try:
             target = self.locked_target
             if target is None or not self.valid_target(target):

@@ -11,6 +11,7 @@ class WorkflowRunner:
         self._node = node
 
     def execute(self, goal_handle, action_type, workflow):
+        """Run one workflow under exclusive ownership, handling cancellation and failure recovery."""
         node = self._node
         operation_name = workflow.operation_name
         with node.motion_lock:

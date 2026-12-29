@@ -63,6 +63,7 @@ def make_board(params):
 
 
 def make_detector(board, params):
+    """Create an OpenCV CharucoDetector with optional subpixel corner refinement."""
     if not hasattr(cv2.aruco, 'CharucoDetector'):
         raise RuntimeError('OpenCV with cv2.aruco.CharucoDetector is required (OpenCV 4.7 or newer)')
     detector_params = cv2.aruco.DetectorParameters()

@@ -9,6 +9,7 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
+    """Declare rack detector arguments and launch rack_corners_detector."""
     share = get_package_share_directory('piper_pick_place')
     return LaunchDescription([
         DeclareLaunchArgument('model_path', default_value=os.path.join(

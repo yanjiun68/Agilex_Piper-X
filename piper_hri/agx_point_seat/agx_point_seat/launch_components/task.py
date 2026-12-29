@@ -1,3 +1,4 @@
+"""Launch the HRIC task coordinator with shared ready pose and extrinsics gate."""
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
@@ -7,7 +8,9 @@ import os
 import yaml
 
 def generate_launch_description():
+    """Start agx_hric_coordinator with task config and overrides from ready/extrinsics YAML."""
     pkg=get_package_share_directory('agx_point_seat')
+    # Reuse the shared ready pose and open gripper width so bringup and tasks stay aligned.
     with open(os.path.join(pkg, 'config', 'ready.yaml'), encoding='utf-8') as stream:
         ready = yaml.safe_load(stream)[
             'agx_hric_ready_state']['ros__parameters']

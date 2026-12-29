@@ -15,6 +15,7 @@ from trajectory_msgs.msg import JointTrajectoryPoint
 
 
 def rotate_vector_by_quaternion(vector, quaternion):
+    """Rotate a 3-vector by an [x, y, z, w] quaternion using the Rodrigues cross-product form."""
     x, y, z, w = quaternion
     vx, vy, vz = vector
     tx = 2.0 * (y * vz - z * vy)
@@ -26,6 +27,7 @@ def rotate_vector_by_quaternion(vector, quaternion):
 
 
 def quaternion_multiply(left, right):
+    """Return the Hamilton product of two [x, y, z, w] quaternions."""
     x1, y1, z1, w1 = left
     x2, y2, z2, w2 = right
     return [w1*x2 + x1*w2 + y1*z2 - z1*y2,
@@ -35,6 +37,7 @@ def quaternion_multiply(left, right):
 
 
 def rotation_between_vectors(source, destination):
+    """Return the unit [x, y, z, w] quaternion rotating source onto destination."""
     a = [float(value) for value in source]
     b = [float(value) for value in destination]
     a_norm = math.sqrt(sum(value * value for value in a))
@@ -45,6 +48,7 @@ def rotation_between_vectors(source, destination):
     b = [value / b_norm for value in b]
     dot = max(-1.0, min(1.0, sum(a[i] * b[i] for i in range(3))))
     if dot < -0.999999:
+        # Anti-parallel case: pick an orthogonal axis for a 180-degree rotation.
         helper = [1.0, 0.0, 0.0] if abs(a[0]) < 0.9 else [0.0, 1.0, 0.0]
         axis = [a[1]*helper[2] - a[2]*helper[1],
                 a[2]*helper[0] - a[0]*helper[2],
@@ -60,6 +64,8 @@ def rotation_between_vectors(source, destination):
 
 
 class MotionMixin:
+    """MoveIt, Cartesian, TF, workspace-bound, and gripper execution helpers for the coordinator."""
+
     def camera_right_offset_target(self, name, target):
         """Return a target shifted along RGB image-right (camera optical +X)."""
         offset = float(self.recipes[name].get('camera_right_offset_m', 0.0))
@@ -83,6 +89,7 @@ class MotionMixin:
 
 
     def current_tcp_transform(self, context):
+        """Look up the latest planning_frame -> end_effector_link TF transform."""
         try:
             return self.tf_buffer.lookup_transform(
                 self.get_parameter('planning_frame').value,
@@ -93,6 +100,7 @@ class MotionMixin:
 
 
     def preapproach_pose(self, transform, target_xyz, direction, path):
+        """Build a standoff pose backed off along direction and rotated to align tool_axis_tcp."""
         clearance = float(path['preapproach_clearance_m'])
         pose = PoseStamped()
         pose.header.frame_id = self.get_parameter('planning_frame').value
@@ -115,6 +123,7 @@ class MotionMixin:
 
 
     def approach_standoff_pose(self, transform, target_xyz, direction, standoff_m):
+        """Build a standoff pose backed off along direction while preserving current TCP orientation."""
         pose = PoseStamped()
         pose.header.frame_id = self.get_parameter('planning_frame').value
         pose.header.stamp = self.get_clock().now().to_msg()
@@ -126,14 +135,17 @@ class MotionMixin:
 
 
     def valid_target(self, pose):
+        """Return True if a detected target pose lies within the general object workspace."""
         return self.pose_in_bounds(pose, 'workspace_min', 'workspace_max')
 
 
     def valid_tcp_pose(self, pose):
+        """Return True if a commanded TCP pose lies within the tighter TCP workspace."""
         return self.pose_in_bounds(pose, 'tcp_workspace_min', 'tcp_workspace_max')
 
 
     def pose_in_bounds(self, pose, minimum, maximum):
+        """Check a PoseStamped position against box bounds stored in two ROS parameters."""
         low = self.get_parameter(minimum).value
         high = self.get_parameter(maximum).value
         xyz = [pose.pose.position.x, pose.pose.position.y, pose.pose.position.z]
@@ -142,6 +154,7 @@ class MotionMixin:
 
 
     def bounds_message(self, label, pose, minimum='workspace_min', maximum='workspace_max'):
+        """Format a diagnostic message showing a pose's XYZ against allowed workspace limits."""
         low = [float(value) for value in self.get_parameter(minimum).value]
         high = [float(value) for value in self.get_parameter(maximum).value]
         xyz = (pose.pose.position.x, pose.pose.position.y, pose.pose.position.z)
@@ -151,11 +164,13 @@ class MotionMixin:
 
 
     def ensure_not_cancelled(self):
+        """Abort the active motion thread immediately if a cancel request was received."""
         if self.cancelled:
             raise RuntimeError('cancelled')
 
 
     def wait_future(self, future, timeout):
+        """Poll a ROS future until done, timed out, or motion cancellation is flagged."""
         deadline = time.monotonic() + timeout
         while rclpy.ok() and not future.done() and time.monotonic() < deadline:
             if self.cancelled:
@@ -165,6 +180,7 @@ class MotionMixin:
 
 
     def command_gripper(self, width):
+        """Move the gripper joint to width (metres) over gripper_motion_s seconds."""
         self.ensure_not_cancelled()
         if not self.gripper_client.wait_for_server(timeout_sec=3.0):
             return False
@@ -186,6 +202,7 @@ class MotionMixin:
 
 
     def base_move_goal(self):
+        """Build a MoveGroup goal populated with configured planning limits and speed scaling."""
         goal = MoveGroup.Goal()
         request = goal.request
         request.group_name = self.get_parameter('arm_group').value
@@ -194,6 +211,7 @@ class MotionMixin:
         request.max_velocity_scaling_factor = self.get_parameter('velocity_scale').value
         request.max_acceleration_scaling_factor = self.get_parameter('acceleration_scale').value
         if getattr(self, 'observation_motion', False):
+            # Move slowly during observation transitions to keep camera motion conservative.
             request.max_velocity_scaling_factor = 0.10
             request.max_acceleration_scaling_factor = 0.10
         request.start_state.is_diff = True
@@ -205,6 +223,7 @@ class MotionMixin:
                   fixed_positions=None, fixed_joint_indices=(),
                   fixed_joint_tolerance=0.001, bounded_positions=None,
                   bounded_joint_indices=(), bounded_joint_tolerance=0.001):
+        """Plan and execute a TCP pose move with optional exact or bounded joint constraints."""
         self.ensure_not_cancelled()
         goal = self.base_move_goal()
         constraints = Constraints()
@@ -357,6 +376,7 @@ class MotionMixin:
 
 
     def move_pose_with_retries(self, pose, label):
+        """Retry MoveIt pose planning across progressively relaxed orientation/roll tolerances."""
         attempts = (
             (0.10, 0.10),
             (0.15, 0.20),
@@ -373,6 +393,7 @@ class MotionMixin:
 
 
     def move_joints(self, positions, constraint_name):
+        """Plan and execute a 6-joint MoveIt goal with +/-0.01 rad tolerance per joint."""
         self.ensure_not_cancelled()
         if len(positions) != 6:
             return False
@@ -391,6 +412,7 @@ class MotionMixin:
 
 
     def move_joint1_joint2_joint3_only(self, positions, fixed_positions, tolerance):
+        """Move J1--J3 while verifying every planned point holds J4--J6 within tolerance."""
         return self.move_selected_joints(
             positions, fixed_positions, tolerance, (1, 2, 3),
             'restaurant_fruit_aim_joint1_joint2_joint3_only')
@@ -461,6 +483,7 @@ class MotionMixin:
 
 
     def execute_move_group(self, goal):
+        """Send a MoveGroup goal and return True only when MoveIt reports SUCCESS."""
         if not self.move_client.wait_for_server(timeout_sec=3.0):
             return False
         handle = self.wait_future(self.move_client.send_goal_async(goal), 5.0)
@@ -489,6 +512,7 @@ class MotionMixin:
 
     def move_cartesian(self, destination, fixed_positions=None,
                        fixed_joint_indices=(), fixed_joint_tolerance=0.001):
+        """Plan, validate, time-scale, and execute a collision-aware linear Cartesian move."""
         self.ensure_not_cancelled()
         if not self.cartesian_client.wait_for_service(timeout_sec=3.0):
             return False
@@ -527,6 +551,7 @@ class MotionMixin:
                 trajectory, fixed_positions, fixed_joint_indices,
                 fixed_joint_tolerance, 'Cartesian motion'):
             return False
+        # Rescale trajectory timestamps and derivatives to honor velocity_scale.
         scale = float(self.get_parameter('velocity_scale').value)
         if not 0.0 < scale <= 1.0:
             return False
@@ -610,6 +635,7 @@ class MotionMixin:
 
 
     def current_arm_positions(self, label):
+        """Return the latest real [joint1..joint6] feedback vector (rad) or raise if incomplete."""
         with self.data_lock:
             positions = [self.joints.get(f'joint{i}') for i in range(1, 7)]
         if any(value is None for value in positions):

@@ -13,6 +13,7 @@ from launch_ros.parameter_descriptions import ParameterValue
 
 
 def start_nodes(context):
+    """Instantiate detector, coordinator, GPSR adapter, and optional debug view for sim."""
     package_share = get_package_share_directory('piper_pick_place')
     pick_path = LaunchConfiguration('pnp_pick_config').perform(context)
     pick = load_pick_parameters(pick_path)
@@ -48,6 +49,7 @@ def start_nodes(context):
             pick_path,
             {
                 'use_sim_time': use_sim_time,
+                # Gazebo publishes joint feedback on /joint_states instead of /feedback/joint_states.
                 'joint_state_topic': '/joint_states',
                 'grasp_recipes_path': recipes,
                 'observation_config_path': observation,
@@ -71,6 +73,7 @@ def start_nodes(context):
 
 
 def generate_launch_description():
+    """Declare simulation launch arguments and defer node creation to start_nodes."""
     package_share = get_package_share_directory('piper_pick_place')
     return LaunchDescription([
         DeclareLaunchArgument('use_sim_time', default_value='true'),

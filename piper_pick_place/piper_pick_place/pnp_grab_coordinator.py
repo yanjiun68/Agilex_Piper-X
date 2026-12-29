@@ -749,22 +749,26 @@ class PnPGrabCoordinator(ObservationMixin, SideGraspStrategy,
                 f'RACK_PULL_ERROR: {exc}', observation='')
 
     def execute_pick(self, goal_handle):
+        """Action callback: run selection, observation, lock, and grasp for one object."""
         return self.execute_action(
             goal_handle, Pick, 'pick',
             lambda: self.begin_pick_for_object(goal_handle.request.object_name, goal_handle),
                                    lambda state, stage: stage in ('HOLDING', 'ALIGNED'))
 
     def execute_place(self, goal_handle):
+        """Action callback: place the last successfully picked object."""
         return self.execute_action(
             goal_handle, Place, 'place', self.begin_place,
             lambda state, stage: state.endswith('_PLACED') and stage == 'IDLE')
 
     def execute_pull_rack(self, goal_handle):
+        """Action callback: observe the rack and execute the calibrated pull sequence."""
         return self.execute_action(
             goal_handle, PullRack, 'pull_rack', self.begin_pull_rack,
             lambda state, stage: state == 'RACK_PULLED_HOME' and stage == 'IDLE')
 
     def execute_push_rack(self, goal_handle):
+        """Action callback: execute the configured rack push sequence."""
         return self.execute_action(
             goal_handle, PushRack, 'push_rack', self.begin_push_rack,
             lambda state, stage: state == 'RACK_PUSHED' and stage == 'IDLE')

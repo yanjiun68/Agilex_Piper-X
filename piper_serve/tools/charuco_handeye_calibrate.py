@@ -24,6 +24,7 @@ from charuco_common import DEFAULT_CONFIG, load_settings
 
 
 def transform_matrix(transform):
+    """Convert a geometry_msgs Transform into a 4x4 homogeneous matrix."""
     translation, q = transform.translation, transform.rotation
     x, y, z, w = q.x, q.y, q.z, q.w
     matrix = np.eye(4)
@@ -37,10 +38,12 @@ def transform_matrix(transform):
 
 
 def rotation_angle(rotation):
+    """Return the geodesic rotation angle (radians) of a 3x3 rotation matrix."""
     return math.acos(float(np.clip((np.trace(rotation) - 1.0) / 2.0, -1.0, 1.0)))
 
 
 def rotation_quaternion(rotation):
+    """Convert a 3x3 rotation matrix to a unit quaternion [x, y, z, w]."""
     vector, _ = cv2.Rodrigues(rotation)
     vector = vector.reshape(3)
     angle = float(np.linalg.norm(vector))
@@ -49,6 +52,7 @@ def rotation_quaternion(rotation):
 
 
 def camera_parameters(info, image, params):
+    """Validate CameraInfo against the image and return intrinsic matrix K and distortion D."""
     if info is None or info.width != image.width or info.height != image.height:
         raise ValueError('Matching CameraInfo is unavailable')
     if info.distortion_model != params['distortion_model']:
@@ -64,9 +68,11 @@ def camera_parameters(info, image, params):
 
 
 def estimate_sample(node, buffer, params, base_frame, gripper_frame):
+    """Capture one valid frame, solve planar board pose via IPPE, and pair it with TF."""
     image, info, corners, ids = node.capture()
     matrix, distortion = camera_parameters(info, image, params)
     objects, pixels = node.board.matchImagePoints(corners, ids)
+    # SOLVEPNP_IPPE is well suited for planar targets such as ChArUco boards.
     ok, rotation, translation = cv2.solvePnP(objects, pixels, matrix, distortion,
                                                flags=cv2.SOLVEPNP_IPPE)
     if not ok:
@@ -126,6 +132,7 @@ def move_to_pose(node, positions):
         future = client.send_goal_async(goal)
         handle = wait(future, 5.0)
         if handle is None:
+            # Cancel the goal if the server accepts it after our local wait timed out.
             def cancel_late(done):
                 try:
                     late = done.result()
@@ -153,6 +160,7 @@ def move_to_pose(node, positions):
 def main(default_image_topic='/arm_camera/arm_camera/color/image_raw',
          default_camera_info_topic='/arm_camera/arm_camera/color/camera_info',
          default_base_frame='arm_base_link', default_camera_link_frame=''):
+    """CLI entry point to collect eye-in-hand samples, solve PARK calibration, and save YAML."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     parser.add_argument('--image-topic', default=default_image_topic)
@@ -215,6 +223,7 @@ def main(default_image_topic='/arm_camera/arm_camera/color/image_raw',
             samples.append(sample)
             print(f'Accepted {len(samples)}/{total}: board distance {sample[3]:.3f} m, '
                   f'PnP reprojection RMS {sample[4]:.3f} px.')
+        # Solve AX=XB (eye-in-hand) for optical-frame-to-gripper transform using Park's method.
         rotation, translation = cv2.calibrateHandEye(
             [s[0][:3, :3] for s in samples], [s[0][:3, 3] for s in samples],
             [s[1][:3, :3] for s in samples], [s[1][:3, 3] for s in samples],
@@ -224,6 +233,7 @@ def main(default_image_topic='/arm_camera/arm_camera/color/image_raw',
         optical_to_gripper = np.eye(4)
         optical_to_gripper[:3, :3] = rotation
         optical_to_gripper[:3, 3] = translation.reshape(3)
+        # Measure residual inconsistency of the fixed board pose projected into the base frame.
         fixed_boards = [s[0] @ optical_to_gripper @ s[1] for s in samples]
         center = np.median(np.stack([b[:3, 3] for b in fixed_boards]), axis=0)
         translation_rms = math.sqrt(float(np.mean([np.linalg.norm(b[:3, 3]-center)**2 for b in fixed_boards])))
@@ -232,6 +242,7 @@ def main(default_image_topic='/arm_camera/arm_camera/color/image_raw',
         optical_frame = samples[0][2].frame_id
         child_frame = args.camera_link_frame or optical_frame
         result = optical_to_gripper
+        # Convert from optical frame to camera_link when a distinct child frame is requested.
         if args.camera_link_frame and args.camera_link_frame != optical_frame:
             optical_from_link = buffer.lookup_transform(optical_frame, args.camera_link_frame,
                 Time.from_msg(samples[-1][2].stamp), timeout=Duration(seconds=1.0))

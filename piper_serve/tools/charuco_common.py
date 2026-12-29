@@ -63,6 +63,7 @@ def make_board(params):
 
 
 def make_detector(board, params):
+    """Create an OpenCV 4.7+ CharucoDetector with optional sub-pixel corner refinement."""
     if not hasattr(cv2.aruco, 'CharucoDetector'):
         raise RuntimeError('OpenCV with cv2.aruco.CharucoDetector is required (OpenCV 4.7 or newer)')
     detector_params = cv2.aruco.DetectorParameters()
@@ -76,6 +77,7 @@ def detect(frame, detector, params):
     """Return detected corners and a quality summary, or raise ValueError."""
     if frame is None or frame.shape[:2] != (int(params['image_height']), int(params['image_width'])):
         raise ValueError('Image resolution does not match calibration settings')
+    # Measure focus sharpness via the variance of the image Laplacian.
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame.ndim == 3 else frame
     variance = float(cv2.Laplacian(gray, cv2.CV_64F).var())
     if params['reject_blurred_images'] and variance < float(params['blur_variance_threshold']):

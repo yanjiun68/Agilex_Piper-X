@@ -1,8 +1,10 @@
-# Object to select, observe, lock, and grasp as one action.
+# Goal: object name or alias to select, observe, lock, and grasp as one action.
 string object_name
 ---
+# Result: completion status and diagnostic details on failure.
 bool goal_reached
 string failed_step
 string reason
 ---
+# Feedback: current lifecycle state string published by the coordinator.
 string state

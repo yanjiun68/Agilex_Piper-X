@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""YOLO-based towel detector that projects aligned depth into base_link and gates stability."""
 from collections import deque
 import math
 
@@ -75,6 +76,7 @@ class ObjectPoseNode(Node):
     def on_color_input(self, msg): self.latest_color = msg
 
     def process_latest_color(self):
+        """Throttle inference to the latest unseen color frame on the detection timer."""
         msg = self.latest_color
         if msg is None:
             return
@@ -85,23 +87,28 @@ class ObjectPoseNode(Node):
         self.on_color(msg)
 
     def publish_state(self, stable, text):
+        """Publish stability flag and human-readable perception status."""
         self.stable_pub.publish(Bool(data=stable)); self.status_pub.publish(String(data=text))
 
     def reset_camera_lock(self):
+        """Clear camera-frame lock history and broadcast unlocked state."""
         self.camera_history.clear()
         self.target_locked = False
         self.locked_camera_point = None
         self.locked_pub.publish(Bool(data=False))
 
     def publish_debug(self, image, header):
+        """Publish the annotated BGR debug image when enabled."""
         if self.get_parameter('publish_debug_image').value:
             debug = self.bridge.cv2_to_imgmsg(image, 'bgr8')
             debug.header = header
             self.debug_pub.publish(debug)
 
     def on_color(self, msg):
+        """Run detection, aligned-depth back-projection, lock gating, TF lookup, and publication."""
         if self.info is None or self.depth is None:
             self.publish_state(False, 'WAIT_CAMERA_INFO_OR_DEPTH'); return
+        # Reject color/depth pairs skewed by more than 150 ms.
         age = abs((rclpy.time.Time.from_msg(msg.header.stamp) -
                    rclpy.time.Time.from_msg(self.depth.header.stamp)).nanoseconds) / 1e9
         if age > 0.15:
@@ -133,6 +140,7 @@ class ObjectPoseNode(Node):
                 if not touches_border and area_ratio >= float(
                         self.get_parameter('min_bbox_area_ratio').value):
                     candidates.append((score, coords, name))
+        # Hold the last valid detection briefly to survive transient dropouts.
         if not candidates and self.last_valid_detection is not None:
             held_score, held_box, held_name, held_time = self.last_valid_detection
             if (self.get_clock().now().nanoseconds - held_time) / 1e9 <= float(
@@ -155,6 +163,7 @@ class ObjectPoseNode(Node):
             self.publish_debug(image, msg.header)
             self.publish_state(False, diagnostic)
             return
+        # uint16 RealSense aligned depth is in millimetres; float encodings are assumed metres.
         radius = int(self.get_parameter('depth_window_px').value)
         scale = 0.001 if depth.dtype == np.uint16 else 1.0
         min_depth = float(self.get_parameter('min_depth_m').value)
@@ -202,11 +211,13 @@ class ObjectPoseNode(Node):
         self.last_valid_detection = (
             score, xyxy.copy(), name, self.get_clock().now().nanoseconds)
         thickness = int(self.get_parameter('box_thickness').value)
+        # Back-project the median patch depth using pinhole intrinsics (fx=k[0], cx=k[2], fy=k[4], cy=k[5]).
         k = self.info.k
         cam = PoseStamped(); cam.header = msg.header
         cam.pose.position.x = (u - k[2]) * z / k[0]
         cam.pose.position.y = (v - k[5]) * z / k[4]
         cam.pose.position.z = z; cam.pose.orientation.w = 1.0
+        # Accumulate camera-frame samples until lock_duration_s passes within position tolerance.
         now_s = self.get_clock().now().nanoseconds / 1e9
         lock_duration = float(self.get_parameter('lock_duration_s').value)
         camera_point = np.array([
@@ -301,6 +312,7 @@ class ObjectPoseNode(Node):
             if selected:
                 cv2.circle(image, (candidate_u, candidate_v),
                            max(4, thickness + 1), (255, 0, 255), -1)
+        # Require a full rolling window in base_frame within stable_position_tolerance_m.
         self.history.append(np.array([p.x, p.y, p.z]))
         stable = len(self.history) == self.history.maxlen
         if stable:

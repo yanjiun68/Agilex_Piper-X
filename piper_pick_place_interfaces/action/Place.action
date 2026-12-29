@@ -1,8 +1,10 @@
 # Place the currently locked object. This action deliberately has no Pick
 # ordering requirement; it reports an error if no configured place pose exists.
 ---
+# Result: completion status and diagnostic details on failure.
 bool goal_reached
 string failed_step
 string reason
 ---
+# Feedback: current lifecycle state string published by the coordinator.
 string state

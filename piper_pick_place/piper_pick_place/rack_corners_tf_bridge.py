@@ -47,6 +47,7 @@ class RackCornerTFBridge(Node):
         return converted_corners
 
     def execute(self, corners):
+        """Subscription callback: transform incoming RackCorners and republish."""
         try:
             converted_corners = self.transform_rackcorners(corners, self.arm_frame)
         except TransformException as exc:
@@ -56,6 +57,7 @@ class RackCornerTFBridge(Node):
 
 
 def main(args=None):
+    """Spin the RackCornerTFBridge node with a two-thread executor."""
     rclpy.init(args=args)
     node = RackCornerTFBridge()
     executor = MultiThreadedExecutor(num_threads=2)

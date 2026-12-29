@@ -1,30 +1,40 @@
+# Parameters for the Step 2 laundry YOLO + aligned-depth perception node.
 agx_laundry_object_detector:
   ros__parameters:
+    # Model checkpoint (supplied by launch) and recipe registry.
     model_path: ""
     # Classes come from perception_enabled recipes.
     grasp_recipes_path: ""
+    # Maximum allowed timestamp skew (s) between RGB and aligned depth frames.
     rgb_depth_max_skew_s: 0.10
+    # YOLO detection filtering and inference scheduling.
     confidence: 0.20
     min_bbox_area_ratio: 0.001
     max_bbox_area_ratio: 0.50
     detection_rate_hz: 10.0
     inference_size: 640
+    # Input RealSense topics (aligned depth shares the RGB pixel grid).
     color_topic: /arm_camera/arm_camera/color/image_raw
     depth_topic: /arm_camera/arm_camera/aligned_depth_to_color/image_raw
     camera_info_topic: /arm_camera/arm_camera/color/camera_info
+    # Output TF frame hierarchy for stabilized detections.
     base_frame: arm_base_link
     target_frame_prefix: agx_laundry_object_
+    # Robust depth sampling around the bbox centre (pixels).
     depth_window_px: 10
     # Prefer the red-point neighbourhood. If it is a sensor hole, use only
     # the central half of the YOLO box so box edges and the table are excluded.
     depth_min_valid_pixels: 20
     bbox_depth_inner_ratio: 0.50
     bbox_depth_min_valid_pixels: 30
+    # Debug image overlay styling.
     box_thickness: 4
     label_font_scale: 0.75
     label_thickness: 2
+    # Valid depth range (metres) before back-projection.
     min_depth_m: 0.10
     max_depth_m: 1.20
+    # Sliding-window stability check in base_frame before publishing targets.
     stable_samples: 8
     stable_position_tolerance_m: 0.04
     # Keep an acquired target through brief YOLO/depth dropouts. The grab

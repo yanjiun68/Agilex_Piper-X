@@ -1,5 +1,7 @@
+# Parameters for rack_place_targets (publishes 3 Place slot TFs from rack corners).
 agx_pnp_rack_place_targets:
   ros__parameters:
+    # Source RackCorners topic, output TF prefix (<prefix>_<slot>), and max message age (s)
     corner_topic: /agx_pnp/rack/corners
     frame_prefix: place
     max_age_s: 2.0

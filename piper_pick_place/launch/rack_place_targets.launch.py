@@ -9,6 +9,7 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
+    """Declare config path argument and launch rack_place_targets."""
     config = os.path.join(get_package_share_directory('piper_pick_place'),
                           'config', 'rack_place_targets.yaml')
     return LaunchDescription([

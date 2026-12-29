@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""Action-server coordinator executing chair pointing, bag grasping, and bag placement."""
 import copy
 import math
 import threading
@@ -163,6 +164,7 @@ class HricCoordinator(Node):
         self.set_state('IDLE')
 
     def set_state(self, state):
+        """Update, publish, log, and emit action feedback for the current coordinator state."""
         self.state = state
         self.status_pub.publish(String(data=state))
         if self.active_contract_goal is not None:
@@ -253,6 +255,7 @@ class HricCoordinator(Node):
             f'Selection {self.selection_id}: locked chair target snapshot')
 
     def system_errors(self):
+        """Check that full arm+gripper joint feedback and all motion servers are available."""
         errors = []
         with self.data_lock:
             names = set(self.joints)
@@ -263,6 +266,7 @@ class HricCoordinator(Node):
         return errors
 
     def pointing_poses(self, target):
+        """Compute the aimed TCP orientation and forward/right pointing destination pose."""
         try:
             transform = self.tf_buffer.lookup_transform(
                 self.get_parameter('planning_frame').value,
@@ -310,6 +314,7 @@ class HricCoordinator(Node):
         return GoalResponse.ACCEPT
 
     def cancel_task_goal(self, _goal_handle):
+        """Flag the running task as cancelled and forward cancellation to the active goal."""
         with self.motion_lock:
             if not self.running:
                 return CancelResponse.REJECT
@@ -318,6 +323,7 @@ class HricCoordinator(Node):
         return CancelResponse.ACCEPT
 
     def begin_point(self):
+        """Validate preconditions, acquire the motion lock, and configure point scaling."""
         with self.motion_lock:
             if self.running or self.holding_bag:
                 return 'motion busy or bag is being held'
@@ -330,6 +336,7 @@ class HricCoordinator(Node):
         return None
 
     def begin_grab_bag(self):
+        """Validate preconditions, acquire the motion lock, and configure bag scaling."""
         with self.motion_lock:
             if self.running or self.holding_bag:
                 return 'motion busy or bag is already being held'
@@ -345,6 +352,7 @@ class HricCoordinator(Node):
         return self.begin_grab_bag()
 
     def begin_put_bag(self):
+        """Verify a bag is held and platform config is valid, then acquire the motion lock."""
         with self.motion_lock:
             if self.running:
                 return f'motion busy: {self.state}'
@@ -359,6 +367,7 @@ class HricCoordinator(Node):
         return None
 
     def execute_task(self, goal_handle, begin, sequence, contract_type):
+        """Run a serialized task sequence and convert its outcome into an action result."""
         error = begin()
         if error:
             return self.finish_task(
@@ -386,6 +395,7 @@ class HricCoordinator(Node):
 
     def finish_task(self, goal_handle, success, message, contract_type,
                     failed_step=None):
+        """Terminate the ROS action goal with canceled/succeeded/aborted status."""
         result = contract_type.Result()
         result.goal_reached = bool(success)
         result.failed_step = '' if success else (failed_step or self.state)
@@ -404,6 +414,7 @@ class HricCoordinator(Node):
             self.get_parameter(f'{mode}_acceleration_scale').value)
 
     def point_configuration_errors(self):
+        """Validate parameters and safety flags required for chair pointing."""
         errors = []
         for parameter, instruction in (
                 ('camera_extrinsics_configured', 'camera extrinsics are not configured'),
@@ -437,6 +448,7 @@ class HricCoordinator(Node):
         return errors
 
     def bag_configuration_errors(self):
+        """Validate parameters and safety flags required for bag grasping."""
         errors = []
         for parameter, instruction in (
                 ('camera_extrinsics_configured', 'camera extrinsics are not configured'),
@@ -466,6 +478,7 @@ class HricCoordinator(Node):
         return errors
 
     def platform_configuration_errors(self):
+        """Verify the platform release joint pose is configured and non-zero."""
         if not self.get_parameter('platform_configured').value:
             return ['platform placement pose is not configured']
         positions = self.get_parameter('platform_preplace_arm_positions').value
@@ -587,6 +600,7 @@ class HricCoordinator(Node):
                 self.running = False
 
     def current_attitude_pregrasp(self, target):
+        """Compute a pregrasp pose backed off along the current TCP approach axis."""
         try:
             transform = self.tf_buffer.lookup_transform(
                 self.get_parameter('planning_frame').value,
@@ -615,6 +629,7 @@ class HricCoordinator(Node):
         return pregrasp, distance
 
     def grab_bag_sequence(self):
+        """Activate bag perception, wait for a handle, pregrasp, plunge, close, and return ready."""
         try:
             self.set_state('BAG_ACTIVATE_PERCEPTION')
             self.activate_bag_perception()
@@ -672,6 +687,7 @@ class HricCoordinator(Node):
                 self.running = False
 
     def put_bag_sequence(self):
+        """Move to the platform release pose, open the gripper, and return to MoveIt home."""
         try:
             self.set_state('BAG_MOVE_PLATFORM_RELEASE_POSE')
             positions = self.get_parameter('platform_preplace_arm_positions').value
@@ -713,6 +729,7 @@ class HricCoordinator(Node):
             raise RuntimeError(f'could not activate bag perception: {response.message}')
 
     def fresh_target(self, kind):
+        """Return a fresh, stable, locked target in planning_frame (snapshot for selected chair)."""
         with self.data_lock:
             # A selected target is immutable for the duration of its selection.
             # Bag grasping deliberately uses the current live target instead:
@@ -738,6 +755,7 @@ class HricCoordinator(Node):
         return target
 
     def wait_for_target(self, kind):
+        """Poll fresh_target(kind) until available, cancelled, or target_wait_timeout_s expires."""
         deadline = time.monotonic() + self.get_parameter('target_wait_timeout_s').value
         while rclpy.ok() and not self.cancelled and time.monotonic() < deadline:
             target = self.fresh_target(kind)
@@ -747,6 +765,7 @@ class HricCoordinator(Node):
         return None
 
     def valid_target(self, target, kind):
+        """Return True if target XYZ lies inside <kind>_workspace_min/max."""
         low = self.get_parameter(f'{kind}_workspace_min').value
         high = self.get_parameter(f'{kind}_workspace_max').value
         xyz = [target.pose.position.x, target.pose.position.y, target.pose.position.z]
@@ -754,6 +773,7 @@ class HricCoordinator(Node):
                 all(float(low[i]) <= xyz[i] <= float(high[i]) for i in range(3)))
 
     def valid_tcp_pose(self, pose):
+        """Return True if pose XYZ lies inside tcp_workspace_min/max."""
         low = self.get_parameter('tcp_workspace_min').value
         high = self.get_parameter('tcp_workspace_max').value
         xyz = [pose.pose.position.x, pose.pose.position.y, pose.pose.position.z]
@@ -761,6 +781,7 @@ class HricCoordinator(Node):
                 all(float(low[i]) <= xyz[i] <= float(high[i]) for i in range(3)))
 
 def main(args=None):
+    """Spin the HRIC coordinator with a 4-thread executor so action/service waits don't deadlock."""
     rclpy.init(args=args)
     node = HricCoordinator()
     executor = MultiThreadedExecutor(num_threads=4)

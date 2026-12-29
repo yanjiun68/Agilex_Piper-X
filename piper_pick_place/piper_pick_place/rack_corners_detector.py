@@ -25,10 +25,12 @@ CORNER_NAMES = ('left_top', 'right_top', 'left_down', 'right_down')
 
 
 def stamp_ns(header):
+    """Convert a ROS Header stamp to integer nanoseconds."""
     return header.stamp.sec * 1_000_000_000 + header.stamp.nanosec
 
 
 def valid_median(patch, scale, low, high, minimum):
+    """Return the median of finite depth values in [low, high] m if at least minimum exist."""
     values = np.asarray(patch, dtype=np.float64) * scale
     valid = values[np.isfinite(values) & (values >= low) & (values <= high)]
     return float(np.median(valid)) if valid.size >= minimum else None
@@ -98,6 +100,7 @@ def project_blue_rim_corners(image, bbox, depth, k, scale, *, radius,
     fx, fy, cx, cy = float(k[0]), float(k[4]), float(k[2]), float(k[5])
     if not all(math.isfinite(v) for v in (fx, fy, cx, cy)) or fx <= 0 or fy <= 0:
         return None
+    # Segment the blue rack inside the YOLO box and keep its largest contour.
     hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
     mask = cv2.inRange(hsv, (85, 55, 35), (135, 255, 255))
     mask[:y1] = 0
@@ -118,6 +121,7 @@ def project_blue_rim_corners(image, bbox, depth, k, scale, *, radius,
     rim_points = points[points[:, 1] <= rim_y + int(0.65 * rim_height)]
     if len(rim_points) < 4:
         return None
+    # Order extreme contour points as (left_top, right_top, left_down, right_down).
     x, y = rim_points[:, 0], rim_points[:, 1]
     pixels = (rim_points[np.argmin(x + y)],
               rim_points[np.argmax(x - y)],
@@ -143,6 +147,8 @@ def project_blue_rim_corners(image, bbox, depth, k, scale, *, radius,
 
 
 class RackCornersDetector(Node):
+    """Detect the rack with YOLO and publish 3D corner points and TF frames."""
+
     def __init__(self):
         super().__init__('agx_pnp_rack_corners_detector')
         defaults = {
@@ -206,6 +212,7 @@ class RackCornersDetector(Node):
         self.create_service(SetBool, '/agx_pnp/rack/set_detection_enabled', self.set_enabled)
 
     def load_model(self):
+        """Lazily load the YOLO model and verify it contains the configured rack class."""
         if self.model is not None:
             return
         path = Path(str(self.settings['model_path'])).expanduser()
@@ -217,6 +224,7 @@ class RackCornersDetector(Node):
         self.model = model
 
     def set_enabled(self, request, response):
+        """SetBool service callback toggling rack inference and resetting cached frames."""
         if request.data != self.enabled:
             if request.data:
                 try:
@@ -242,6 +250,7 @@ class RackCornersDetector(Node):
         self.info = message
 
     def best_rack_bbox(self, image):
+        """Return (confidence, xyxy) for the highest-scoring rack detection, or None."""
         result = self.model.predict(image, conf=float(self.settings['confidence']),
                                     imgsz=int(self.settings['inference_size']),
                                     verbose=False)[0]
@@ -257,6 +266,7 @@ class RackCornersDetector(Node):
 
     def publish_debug(self, image, header, detection=None, projected=None,
                       status='NO RACK'):
+        """Publish an annotated BGR debug image when publish_debug_image is enabled."""
         if not self.settings['publish_debug_image']:
             return
         view = image.copy()
@@ -278,6 +288,7 @@ class RackCornersDetector(Node):
         self.debug_publisher.publish(debug)
 
     def process_latest(self):
+        """Timer callback: validate sync/frames, project 4 corners, transform to output_frame, and publish."""
         if not self.enabled:
             return
         color, depth_message, info = self.color, self.depth, self.info
@@ -395,6 +406,7 @@ class RackCornersDetector(Node):
                                status='TF/IMAGE ERROR')
 
     def publish_camera_status(self, status):
+        """Publish a black placeholder debug image showing camera status text."""
         if not self.settings['publish_debug_image']:
             return
         header = Header()
@@ -404,6 +416,7 @@ class RackCornersDetector(Node):
 
 
 def main(args=None):
+    """Spin the rack corner detector node."""
     rclpy.init(args=args)
     node = RackCornersDetector()
     try:

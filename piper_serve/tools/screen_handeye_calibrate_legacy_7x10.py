@@ -38,6 +38,7 @@ OFFSETS = [
 
 
 def transform_matrix(translation, quaternion):
+    """Build a 4x4 homogeneous transform matrix from translation and quaternion [x, y, z, w]."""
     x, y, z, w = quaternion
     rotation = np.array([
         [1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w)],
@@ -48,15 +49,18 @@ def transform_matrix(translation, quaternion):
 
 
 def tf_matrix(msg: TransformStamped):
+    """Convert a TransformStamped message into a 4x4 homogeneous matrix."""
     t, q = msg.transform.translation, msg.transform.rotation
     return transform_matrix([t.x, t.y, t.z], [q.x, q.y, q.z, q.w])
 
 
 def rotation_angle(rotation):
+    """Return the geodesic rotation angle (radians) of a 3x3 rotation matrix."""
     return math.acos(np.clip((np.trace(rotation) - 1.0) / 2.0, -1.0, 1.0))
 
 
 def matrix_to_xyz_rpy(matrix):
+    """Extract translation [x, y, z] and XYZ fixed-axis Euler angles [roll, pitch, yaw]."""
     rotation = matrix[:3, :3]
     pitch = math.atan2(-rotation[2, 0], math.hypot(rotation[0, 0], rotation[1, 0]))
     if abs(math.cos(pitch)) > 1e-8:
@@ -68,6 +72,8 @@ def matrix_to_xyz_rpy(matrix):
 
 
 class Calibrator(Node):
+    """Automated multi-pose hand-eye calibrator for the legacy 7x10 DICT_5X5_100 board."""
+
     def __init__(self):
         super().__init__('screen_handeye_calibrator')
         self.cb = ReentrantCallbackGroup(); self.bridge = CvBridge()
@@ -115,6 +121,7 @@ class Calibrator(Node):
         return bool(result and result.result.error_code.val == MoveItErrorCodes.SUCCESS)
 
     def capture_pose(self):
+        """Aggregate 8 planar PnP detections via median translation and pair with base->link6 TF."""
         estimates = []
         deadline = time.monotonic() + 8.0
         while len(estimates) < 8 and time.monotonic() < deadline:
@@ -145,6 +152,7 @@ class Calibrator(Node):
         return base_to_gripper, target_to_camera
 
     def solve(self):
+        """Benchmark all OpenCV hand-eye solvers and return the one with lowest fixed-board error."""
         rotations_g2b = [sample[0][:3, :3] for sample in self.samples]
         translations_g2b = [sample[0][:3, 3] for sample in self.samples]
         rotations_t2c = [sample[1][:3, :3] for sample in self.samples]
@@ -167,6 +175,7 @@ class Calibrator(Node):
                 reference = base_targets[0][:3, :3]
                 rot_rms = math.sqrt(np.mean([
                     rotation_angle(reference.T @ m[:3, :3]) ** 2 for m in base_targets]))
+                # Combine translation RMS (m) and weighted rotation RMS (rad) for ranking.
                 score = trans_rms + 0.1 * rot_rms
                 results.append((score, name, x, trans_rms, rot_rms))
             except cv2.error as exc:
@@ -201,6 +210,7 @@ class Calibrator(Node):
                 self.samples.append(sample)
                 self.get_logger().info(f'Sample {index+1}: captured')
             _, method, link6_to_optical, trans_rms, rot_rms = self.solve()
+            # Convert calibrated optical-frame extrinsic to camera_link using TF.
             optical_to_camera_link = tf_matrix(self.tf_buffer.lookup_transform(
                 'camera_color_optical_frame', 'camera_link', rclpy.time.Time()))
             link6_to_camera_link = link6_to_optical @ optical_to_camera_link
@@ -223,6 +233,7 @@ class Calibrator(Node):
 
 
 def main():
+    """Spin the legacy screen hand-eye calibration node until completion or interrupt."""
     rclpy.init(); node = Calibrator(); executor = MultiThreadedExecutor(4); executor.add_node(node)
     try:
         executor.spin()

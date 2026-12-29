@@ -1,3 +1,4 @@
+"""Launch RealSense camera(s), static arm camera TF, YOLO detector, and optional view."""
 from agx_arm_ctrl.view_launch import compose_component
 from piper_pick_place.launch_components.cameras import (
     generate_launch_description as camera_actions,
@@ -15,6 +16,7 @@ import yaml
 
 
 def generate_launch_description():
+    """Build the perception launch description seeded from camera_extrinsics.yaml."""
     package_share = get_package_share_directory('piper_pick_place')
     with open(os.path.join(package_share, 'config', 'camera_extrinsics.yaml'),
               encoding='utf-8') as stream:
@@ -68,6 +70,8 @@ def generate_launch_description():
         'robot_camera_config': LaunchConfiguration('robot_camera_config'),
     })
     def create_detector(context):
+        # Resolve recipe path and workspace bounds from pnp_pick.yaml so Step 2
+        # and Step 3 share identical filtering boundaries.
         pick_path = LaunchConfiguration('pnp_pick_config').perform(context)
         pick = load_pick_parameters(pick_path)
         recipes_path = (LaunchConfiguration('grasp_recipes_path').perform(context)
@@ -95,6 +99,7 @@ def generate_launch_description():
         name='agx_pnp_detection_view', output='screen',
         arguments=['/agx_pnp/debug_image'],
         condition=IfCondition(LaunchConfiguration('show_detection_view')))
+    # Conditional static TF; set publish_camera_tf:=false when an external URDF owns it.
     camera_tf = Node(
         package='tf2_ros', executable='static_transform_publisher',
         name='agx_pnp_arm_camera_tf',

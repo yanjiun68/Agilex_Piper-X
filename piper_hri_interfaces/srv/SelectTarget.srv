@@ -2,8 +2,13 @@
 # Supported values: "chair" and "bag_handle".
 string target_kind
 ---
+# True if target_kind was valid and the perception mode was updated.
 bool success
+# Human-readable status or validation error message.
 string message
+# Normalized target kind echoed back to the caller.
 string target_kind
+# Assigned selection identifier for this manager lifetime.
 uint32 selection_id
+# True if the server automatically moves to an observation pose (currently false).
 bool auto_prepare

@@ -15,8 +15,10 @@ from trajectory_msgs.msg import JointTrajectoryPoint
 
 
 def rotate_vector_by_quaternion(vector, quaternion):
+    """Rotate a 3D vector by a unit quaternion [x, y, z, w] using Rodrigues form."""
     x, y, z, w = quaternion
     vx, vy, vz = vector
+    # t = 2 * (q_xyz x v); v' = v + w * t + (q_xyz x t)
     tx = 2.0 * (y * vz - z * vy)
     ty = 2.0 * (z * vx - x * vz)
     tz = 2.0 * (x * vy - y * vx)
@@ -26,7 +28,10 @@ def rotate_vector_by_quaternion(vector, quaternion):
 
 
 class MotionMixin:
+    """MoveIt, Cartesian path, TF, workspace-bounds, and gripper helpers mixed into the coordinator."""
+
     def current_tcp_transform(self, context):
+        """Look up the latest planning_frame -> end_effector_link transform."""
         try:
             return self.tf_buffer.lookup_transform(
                 self.get_parameter('planning_frame').value,
@@ -37,6 +42,7 @@ class MotionMixin:
 
 
     def approach_standoff_pose(self, transform, target_xyz, direction, standoff_m):
+        """Place TCP `standoff_m` behind `target_xyz` along `direction`, keeping current orientation."""
         pose = PoseStamped()
         pose.header.frame_id = self.get_parameter('planning_frame').value
         pose.header.stamp = self.get_clock().now().to_msg()
@@ -48,14 +54,17 @@ class MotionMixin:
 
 
     def valid_target(self, pose):
+        """Check whether a detected object pose lies inside workspace_min/max."""
         return self.pose_in_bounds(pose, 'workspace_min', 'workspace_max')
 
 
     def valid_tcp_pose(self, pose):
+        """Check whether a commanded TCP pose lies inside tcp_workspace_min/max."""
         return self.pose_in_bounds(pose, 'tcp_workspace_min', 'tcp_workspace_max')
 
 
     def pose_in_bounds(self, pose, minimum, maximum):
+        """Return true when `pose` XYZ falls inclusively inside the named parameter box."""
         low = self.get_parameter(minimum).value
         high = self.get_parameter(maximum).value
         xyz = [pose.pose.position.x, pose.pose.position.y, pose.pose.position.z]
@@ -64,6 +73,7 @@ class MotionMixin:
 
 
     def bounds_message(self, label, pose, minimum='workspace_min', maximum='workspace_max'):
+        """Format a diagnostic message when a pose falls outside its allowed box."""
         low = [float(value) for value in self.get_parameter(minimum).value]
         high = [float(value) for value in self.get_parameter(maximum).value]
         xyz = (pose.pose.position.x, pose.pose.position.y, pose.pose.position.z)
@@ -73,11 +83,13 @@ class MotionMixin:
 
 
     def ensure_not_cancelled(self):
+        """Raise RuntimeError if the active workflow has been cancelled."""
         if self.cancelled:
             raise RuntimeError('cancelled')
 
 
     def wait_future(self, future, timeout):
+        """Poll a ROS future until done, timeout, or cancellation; return None otherwise."""
         deadline = time.monotonic() + timeout
         while rclpy.ok() and not future.done() and time.monotonic() < deadline:
             if self.cancelled:
@@ -87,6 +99,7 @@ class MotionMixin:
 
 
     def command_gripper(self, width):
+        """Send a single-point FollowJointTrajectory goal to move the gripper to `width` (m)."""
         self.ensure_not_cancelled()
         if not self.gripper_client.wait_for_server(timeout_sec=3.0):
             return False
@@ -108,6 +121,7 @@ class MotionMixin:
 
 
     def base_move_goal(self):
+        """Construct a MoveGroup goal populated with configured group, timeout, and scaling."""
         goal = MoveGroup.Goal()
         request = goal.request
         request.group_name = self.get_parameter('arm_group').value
@@ -124,12 +138,14 @@ class MotionMixin:
                   fixed_positions=None, fixed_joint_indices=(),
                   fixed_joint_tolerance=0.001, bounded_positions=None,
                   bounded_joint_indices=(), bounded_joint_tolerance=0.001):
+        """Move TCP to `pose` with optional exact-fixed and bounded 1-based joint constraints."""
         self.ensure_not_cancelled()
         goal = self.base_move_goal()
         constraints = Constraints()
         position = PositionConstraint()
         position.header = pose.header
         position.link_name = self.get_parameter('end_effector_link').value
+        # 5 mm sphere tolerance around the requested TCP position.
         sphere = SolidPrimitive()
         sphere.type = SolidPrimitive.SPHERE
         sphere.dimensions = [0.005]
@@ -276,6 +292,7 @@ class MotionMixin:
 
 
     def move_joints(self, positions, constraint_name):
+        """Plan and execute a 6-joint goal with +/-0.01 rad tolerance per joint."""
         self.ensure_not_cancelled()
         if len(positions) != 6:
             return False
@@ -294,6 +311,7 @@ class MotionMixin:
 
 
     def execute_move_group(self, goal):
+        """Send a MoveGroup goal and return true only when MoveIt reports SUCCESS."""
         if not self.move_client.wait_for_server(timeout_sec=3.0):
             return False
         handle = self.wait_future(self.move_client.send_goal_async(goal), 5.0)
@@ -322,6 +340,7 @@ class MotionMixin:
 
     def move_cartesian(self, destination, fixed_positions=None,
                        fixed_joint_indices=(), fixed_joint_tolerance=0.001):
+        """Plan, validate, time-scale, and execute a straight-line Cartesian path."""
         self.ensure_not_cancelled()
         if not self.cartesian_client.wait_for_service(timeout_sec=3.0):
             return False
@@ -363,6 +382,7 @@ class MotionMixin:
         scale = float(self.get_parameter('velocity_scale').value)
         if not 0.0 < scale <= 1.0:
             return False
+        # Retime the returned path by velocity_scale (t /= s, v *= s, a *= s^2).
         for point in trajectory.joint_trajectory.points:
             seconds = point.time_from_start.sec + point.time_from_start.nanosec * 1e-9
             slowed = seconds / scale
@@ -443,6 +463,7 @@ class MotionMixin:
 
 
     def current_arm_positions(self, label):
+        """Return the latest 6-joint feedback vector in radians, or raise if incomplete."""
         with self.data_lock:
             positions = [self.joints.get(f'joint{i}') for i in range(1, 7)]
         if any(value is None for value in positions):

@@ -1,36 +1,46 @@
+# Parameters for restaurant_grab_coordinator (Step 3 grasping and observation state machine).
 agx_restaurant_grab_coordinator:
   ros__parameters:
+    # MoveIt planning group and TF frames.
     arm_group: arm
     planning_frame: arm_base_link
     end_effector_link: tcp_link
+    # Perception topic naming pattern: <prefix><perception_object><suffix>.
     object_target_topic_prefix: /agx_restaurant/objects/
     object_target_topic_suffix: /target_pose
     object_stable_topic_suffix: /stable
     # Empty means the packaged restaurant_grasp_recipes.yaml is used.
     grasp_recipes_path: ""
     observation_config_path: ""
+    # Timeouts (seconds) for acquiring a fresh stable target after moving to an observation pose.
     prepare_timeout_s: 15.0
     observation_settle_s: 1.0
+    # Robot feedback, gripper action, and MoveIt service/action endpoints.
     joint_state_topic: /feedback/joint_states
     gripper_action: /gripper_controller/follow_joint_trajectory
     cartesian_service: /compute_cartesian_path
     execute_action: /execute_trajectory
+    # MoveIt planning time (s) and velocity/acceleration scaling factors (0..1).
     planning_time_s: 6.0
     velocity_scale: 0.30
     acceleration_scale: 0.15
     # Do not use a stable pose if the detector has not refreshed it recently.
     target_max_age_s: 2.0
+    # Cartesian interpolation resolution (m), minimum required fraction, and jump threshold (0 disables).
     cartesian_step_m: 0.005
     cartesian_min_fraction: 0.95
     cartesian_jump_threshold: 0.0
 
+    # Default gripper widths (metres) and trajectory duration (seconds).
     gripper_open_m: 0.0995
     gripper_closed_m: 0.0
     gripper_motion_s: 2.0
 
+    # Allowed object target bounds and tighter TCP motion bounds in planning_frame (metres).
     workspace_min: [-1.20, -1.20, -0.50]
     workspace_max: [1.20, 1.20, 1.50]
     tcp_workspace_min: [0.15, -0.45, 0.00]
     tcp_workspace_max: [0.65, 0.45, 0.60]
+    # Safety gates confirming camera extrinsics and TCP offset have been calibrated.
     camera_extrinsics_configured: true
     tcp_configured: true

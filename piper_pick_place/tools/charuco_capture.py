@@ -12,6 +12,8 @@ from charuco_common import detect, make_board, make_detector
 
 
 class CameraCapture(Node):
+    """Subscribe to camera image/info topics and yield sharp ChArUco frames on demand."""
+
     def __init__(self, params, image_topic, camera_info_topic):
         super().__init__('charuco_calibration_capture')
         self.params = params

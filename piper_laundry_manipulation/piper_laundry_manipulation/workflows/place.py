@@ -7,12 +7,16 @@ from piper_laundry_manipulation.workflows.base import Workflow
 
 
 class PlaceWorkflow(Workflow):
+    """Move through fixed pre-release and release joint poses, open gripper, and return home."""
+
     operation_name = 'place'
 
     def succeeded(self, state, stage):
+        """Return true once the gripper has opened at release and the arm is home."""
         return state == PlaceStep.RETURNED_HOME.value and stage == 'IDLE'
 
     def begin(self):
+        """Validate system readiness, then start `run()` on a daemon thread."""
         with self.node.motion_lock:
             if self.node.running:
                 return False, 'motion busy'
@@ -26,6 +30,7 @@ class PlaceWorkflow(Workflow):
         return True, 'PLACE_STARTED'
 
     def run(self):
+        """Execute pre-release, release, gripper open, and return-home motions."""
         try:
             config = PlaceConfig()
             self.state(PlaceStep.MOVING_TO_PRE_RELEASE)

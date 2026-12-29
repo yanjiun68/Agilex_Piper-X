@@ -21,6 +21,7 @@ class UniqueKeyLoader(yaml.SafeLoader):
 
 
 def config_path(filename, override=''):
+    """Return an explicit resolved override path or the packaged config path."""
     if override:
         return str(Path(override).expanduser().resolve())
     from ament_index_python.packages import get_package_share_directory
@@ -28,6 +29,7 @@ def config_path(filename, override=''):
 
 
 def load_mapping(path, key):
+    """Load a YAML file without duplicate keys and return the named mapping."""
     with open(path, encoding='utf-8') as stream:
         data = yaml.load(stream, Loader=UniqueKeyLoader)
     if not isinstance(data, dict) or not isinstance(data.get(key), dict):
@@ -36,6 +38,7 @@ def load_mapping(path, key):
 
 
 def load_pick_parameters(path):
+    """Load coordinator ROS parameters and reject legacy migrated keys."""
     node = load_mapping(path, 'agx_pnp_grab_coordinator')
     parameters = node.get('ros__parameters')
     if not isinstance(parameters, dict):
@@ -50,6 +53,7 @@ def load_pick_parameters(path):
 
 
 def load_recipes(path):
+    """Load and validate all object grasp recipes and alias uniqueness."""
     recipes = load_mapping(path, 'object_recipes')
     if not recipes:
         raise ValueError('object_recipes cannot be empty')
@@ -74,6 +78,7 @@ def load_recipes(path):
 
 
 def validate_recipe_structure(recipe):
+    """Check schema types, exclusive flags, and numeric bounds for one recipe."""
     for key in ('poses', 'path', 'gripper', 'alignment', 'view_gate',
                 'tcp_alignment', 'commissioning', 'rack_pull', 'rack_push'):
         if key in recipe and not isinstance(recipe[key], dict):
@@ -158,6 +163,7 @@ def validate_recipe_structure(recipe):
 
 
 def finite_vector(values, length, label):
+    """Convert a sequence to floats and assert exact length and finiteness."""
     if not isinstance(values, (list, tuple)) or len(values) != length:
         raise ValueError(f'{label} must contain {length} values')
     result = [float(value) for value in values]
@@ -249,6 +255,7 @@ def rack_push_errors(recipe):
 
 
 def observation_pose(observations, name):
+    """Return the validated 6-joint radian vector for an enabled observation pose."""
     profile = observations.get(name, {})
     if not isinstance(profile, dict):
         raise ValueError(f'observation {name!r} must be a mapping')
@@ -258,6 +265,7 @@ def observation_pose(observations, name):
 
 
 def recipe_aliases(recipes):
+    """Build a lowercase alias-to-canonical-name map, rejecting collisions."""
     aliases = {}
     for name, recipe in recipes.items():
         entries = recipe.get('aliases', [])
@@ -272,6 +280,7 @@ def recipe_aliases(recipes):
 
 
 def perception_classes(recipes):
+    """Return deduplicated perception class names across enabled recipes."""
     return list(dict.fromkeys(recipe.get('perception_object', name)
                              for name, recipe in recipes.items()
                              if recipe['perception_enabled']))

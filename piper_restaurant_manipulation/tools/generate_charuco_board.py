@@ -16,6 +16,7 @@ PIXELS_PER_MM = 12  # approximately 305 dpi
 
 
 def main():
+    """Render the configured ChArUco board PNG and a 1:1 landscape A4 PDF with scale bar."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     parser.add_argument('--output-dir', type=Path,

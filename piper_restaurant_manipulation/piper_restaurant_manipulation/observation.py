@@ -10,7 +10,10 @@ from piper_restaurant_manipulation.configuration import observation_pose
 
 
 class ObservationMixin:
+    """Coordinator mixin for moving to an observation pose and locking a fresh stable target."""
+
     def prepare(self, _request, response):
+        """Validate selection/readiness and launch observation motion on a background thread."""
         with self.motion_lock:
             if self.running or self.stage != 'IDLE':
                 return self.respond(response, False, 'motion busy or reset required')
@@ -40,6 +43,7 @@ class ObservationMixin:
         return self.respond(response, True, f'{name.upper()}_PREPARE_STARTED')
 
     def prepare_observation(self, name, profile, positions):
+        """Move to the observation pose, reset perception, and wait to lock a fresh target."""
         try:
             self.set_state(f'{name.upper()}_MOVING_TO_{profile.upper()}')
             self.observation_motion = True

@@ -1,8 +1,10 @@
-# Enabled and calibrated name from the observation configuration.
+# Goal: enabled and calibrated name from the observation configuration.
 string view_name
 ---
+# Result: completion status and diagnostic details on failure.
 bool goal_reached
 string failed_step
 string reason
 ---
+# Feedback: current lifecycle state string published by the coordinator.
 string state

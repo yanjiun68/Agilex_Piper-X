@@ -11,6 +11,7 @@ from piper_serve_interfaces.action import (GraspTowel, ReleaseGripper,
 
 
 def main(args=None):
+    """Cancel all active goals for one wipe-table action; returns 0 on accept, 1 on miss/timeout, 2 if unavailable."""
     parser = argparse.ArgumentParser(
         description='Cancel all active AGX wipe-table goals of one action type.')
     parser.add_argument('action', choices=('grasp', 'wipe', 'release'))
@@ -22,6 +23,7 @@ def main(args=None):
     }
     action_name = f'/agx_wipe_table/{parsed.action}'
 
+    # Initialize without CLI args so argparse's positional action argument is not passed to rclpy.
     rclpy.init(args=None)
     node = Node('agx_wipe_table_action_canceller')
     client = ActionClient(node, action_types[parsed.action], action_name)

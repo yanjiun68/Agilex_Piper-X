@@ -6,6 +6,8 @@ from geometry_msgs.msg import PoseStamped
 
 
 class TargetApproachStrategy:
+    """Commissioning mixin for gripper-free rack approach, lift, and J6 rotation."""
+
     def run_target_approach(self):
         """Advance once from rackgrab toward the frozen target; never grasp."""
         try:

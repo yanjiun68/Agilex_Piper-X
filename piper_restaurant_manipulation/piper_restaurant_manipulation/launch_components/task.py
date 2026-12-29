@@ -1,3 +1,4 @@
+"""Launch the Step 3 grab coordinator and optional in-process terminal object selector."""
 from piper_restaurant_manipulation.configuration import load_pick_parameters
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
@@ -10,6 +11,7 @@ import threading
 
 
 def start_interactive_selector(_context):
+    """Run the interactive object selector on a daemon thread attached to launch stdin."""
     # stdin belongs to launch, so run the shared selector in this process.
     from piper_restaurant_manipulation.restaurant_object_selector import main
     threading.Thread(target=main, kwargs={'args': []}, daemon=True).start()
@@ -17,6 +19,7 @@ def start_interactive_selector(_context):
 
 
 def start_coordinator(context):
+    """Launch restaurant_grab_coordinator with pick YAML plus explicit recipe/observation overrides."""
     pick_path = LaunchConfiguration('restaurant_pick_config').perform(context)
     pick = load_pick_parameters(pick_path)
     overrides = {}
@@ -28,6 +31,7 @@ def start_coordinator(context):
 
 
 def generate_launch_description():
+    """Build the Step 3 task launch description with optional interactive selection."""
     package_share = get_package_share_directory('piper_restaurant_manipulation')
     return LaunchDescription([
         DeclareLaunchArgument(

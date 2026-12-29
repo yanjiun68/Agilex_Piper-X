@@ -7,12 +7,16 @@ from piper_laundry_manipulation.workflows.base import Workflow
 
 
 class PickBasketWorkflow(Workflow):
+    """Observe a crumpled shirt in the basket, grasp at depth standoff, and hold."""
+
     operation_name = 'pick_basket'
 
     def succeeded(self, state, stage):
+        """Return true once the arm is holding the shirt at the post-grasp pose."""
         return (state == PickBasketStep.HOLDING.value and stage == 'HOLDING')
 
     def begin(self):
+        """Validate config and system readiness, then start `run()` on a daemon thread."""
         with self.node.motion_lock:
             if self.node.running:
                 return False, 'motion busy'
@@ -30,6 +34,7 @@ class PickBasketWorkflow(Workflow):
         return True, 'PICK_BASKET_STARTED'
 
     def run(self):
+        """Execute observation, fresh target lock, depth preapproach, grasp, and carry."""
         try:
             config = PickBasketConfig.from_node(self.node)
             self.state(PickBasketStep.MOVING_TO_OBSERVATION)

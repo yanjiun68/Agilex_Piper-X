@@ -1,6 +1,9 @@
+# Request: select a restaurant object by canonical recipe name or alias.
+# On success, the coordinator automatically moves to its observation pose.
 string object_name
 ---
-bool success
-string message
-string object_name
-bool auto_prepare
+# Response
+bool success           # True when the selection was accepted and observation started.
+string message         # Status or rejection detail for the terminal selector.
+string object_name     # Resolved canonical recipe name (empty on rejection).
+bool auto_prepare      # True when observation motion was launched automatically.

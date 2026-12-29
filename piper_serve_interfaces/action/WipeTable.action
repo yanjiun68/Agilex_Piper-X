@@ -3,12 +3,12 @@
 ---
 # Result
 # 结果
-bool success
-string message
+bool success    # True if all wipe passes and return-to-home completed
+string message  # Human-readable status or failure reason
 ---
 # Feedback
 # 反馈
-string state
-uint8 current_step
-uint8 total_steps
-float32 progress
+string state        # Current stage identifier (e.g. WIPE_1_OF_6, MOVEIT_HOME)
+uint8 current_step  # Current step index (1..total_steps)
+uint8 total_steps   # Total steps including return to home (7)
+float32 progress    # Normalized completion ratio in [0.0, 1.0]

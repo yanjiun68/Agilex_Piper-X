@@ -1,30 +1,38 @@
+# Towel detection and 3D pose estimation parameters for towel_pose_node.
 agx_wipe_table_detector:
   ros__parameters:
+    # Overridden at launch with models/towel.pt when left empty.
     model_path: ""
     target_classes: ["towel"]
     confidence: 0.25
+    # Negative margin permits boxes touching or slightly outside image edges.
     border_margin_ratio: -0.01
     min_bbox_area_ratio: 0.01
     detection_rate_hz: 10.0
     inference_size: 320
+    # Input RealSense topics and output TF frame names
     color_topic: /camera/camera/color/image_raw
     depth_topic: /camera/camera/aligned_depth_to_color/image_raw
     camera_info_topic: /camera/camera/color/camera_info
     base_frame: base_link
     target_frame: agx_wipe_table_tracked_towel
+    # Half-window radius (pixels) for median depth sampling around grasp point.
     # 0.0 chooses the exact bounding-box centre.
     # 0.0 表示使用检测框的精确中心。
     depth_window_px: 10
     grasp_point_y_ratio: 0.0
+    # Debug overlay styling
     box_thickness: 4
     label_font_scale: 0.9
     label_thickness: 2
+    # Stability gating, lock duration, valid depth range (m), and drop hold time
     lock_duration_s: 3.0
     min_depth_m: 0.10
     max_depth_m: 1.20
     stable_samples: 8
     stable_position_tolerance_m: 0.04
     detection_timeout_s: 0.7
+    # Base-frame axis-aligned workspace bounds (m); overridden from wipe.yaml at launch
     workspace_min: [-1.20, -1.20, -0.50]
     workspace_max: [1.20, 1.20, 1.50]
     publish_debug_image: true

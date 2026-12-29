@@ -13,6 +13,7 @@ from test_refactor import FOOD_CLASSES, ROOT
     ('restaurant_object_pose_node', 'RestaurantObjectPoseNode', 'agx_restaurant_object_detector', 'restaurant_perception.yaml'),
 ])
 def test_real_node_initialization_without_hardware(monkeypatch, module_name, class_name, node_name, config):
+    # Verify coordinator and detector construct cleanly with mocked clients/models and issue zero motion goals.
     module = importlib.import_module(f'agx_restaurant.{module_name}')
     motion_requests = []
 

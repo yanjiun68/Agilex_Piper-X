@@ -1,3 +1,4 @@
+"""Launch RealSense cameras, eye-in-hand static TF, YOLO detector, and debug viewer."""
 from agx_arm_ctrl.view_launch import compose_component
 from piper_restaurant_manipulation.launch_components.cameras import (
     generate_launch_description as camera_actions,
@@ -14,6 +15,7 @@ import yaml
 
 
 def generate_launch_description():
+    """Build the Step 2 perception launch description from packaged extrinsics and configs."""
     package_share = get_package_share_directory('piper_restaurant_manipulation')
     with open(os.path.join(package_share, 'config', 'camera_extrinsics.yaml'),
               encoding='utf-8') as stream:
@@ -65,6 +67,7 @@ def generate_launch_description():
         'robot_camera_config': LaunchConfiguration('robot_camera_config'),
     })
     def create_detector(context):
+        """Instantiate the detector using workspace bounds and recipe overrides from pick config."""
         pick_path = LaunchConfiguration('restaurant_pick_config').perform(context)
         pick = load_pick_parameters(pick_path)
         recipes_path = (LaunchConfiguration('grasp_recipes_path').perform(context)
@@ -85,6 +88,7 @@ def generate_launch_description():
         name='agx_restaurant_detection_view', output='screen',
         arguments=['/agx_restaurant/debug_image'],
         condition=IfCondition(LaunchConfiguration('show_detection_view')))
+    # Publish the calibrated link6 -> arm_camera_link transform only when enabled (disable if URDF owns it).
     camera_tf = Node(
         package='tf2_ros', executable='static_transform_publisher',
         name='agx_restaurant_arm_camera_tf',

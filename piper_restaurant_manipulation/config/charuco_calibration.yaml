@@ -2,23 +2,28 @@
 # ChArUco 标定板和标定参数。长度与距离的单位均为米。
 charuco_calibration:
   ros__parameters:
+    # Board geometry and ArUco dictionary (square/marker lengths in metres).
     squares_x: 9
     squares_y: 7
     square_length: 0.025
     marker_length: 0.01875
     dictionary: DICT_4X4_50
     legacy_pattern: false
+    # Camera stream dimensions and distortion model expected during capture.
     image_width: 640
     image_height: 480
     distortion_model: plumb_bob
+    # Corner detection thresholds and subpixel refinement.
     min_detected_corners: 16
     recommended_detected_corners: 24
     corner_refinement: true
+    # Intrinsic and eye-in-hand calibration sample targets.
     intrinsic_samples: 40
     target_reprojection_error_px: 0.5
     hand_eye_samples: 40
     hand_eye_method: PARK
     eye_in_hand: true
+    # Acceptable camera-to-board sampling distances (metres) and capture timing (seconds).
     working_distance: 0.40
     min_sampling_distance: 0.30
     max_sampling_distance: 0.60

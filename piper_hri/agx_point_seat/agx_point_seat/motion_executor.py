@@ -35,10 +35,12 @@ class MotionExecutor:
         self.active_goal_handle = None
 
     def set_scaling(self, velocity_scale, acceleration_scale):
+        """Set active MoveIt and Cartesian velocity/acceleration scaling factors."""
         self.velocity_scale = float(velocity_scale)
         self.acceleration_scale = float(acceleration_scale)
 
     def system_errors(self):
+        """Return human-readable errors for any unavailable motion action/service server."""
         errors = []
         if not self.move_client.server_is_ready():
             errors.append('/move_action unavailable')
@@ -51,14 +53,17 @@ class MotionExecutor:
         return errors
 
     def cancel_active_goal(self):
+        """Request asynchronous cancellation of the currently active action goal, if any."""
         if self.active_goal_handle is not None:
             self.active_goal_handle.cancel_goal_async()
 
     def ensure_not_cancelled(self):
+        """Raise RuntimeError if the owning task has been cancelled."""
         if self.is_cancelled():
             raise RuntimeError('cancelled')
 
     def wait_future(self, future, timeout):
+        """Poll a ROS future until completion, timeout, or task cancellation."""
         deadline = time.monotonic() + timeout
         while rclpy.ok() and not future.done() and time.monotonic() < deadline:
             if self.is_cancelled():
@@ -67,6 +72,7 @@ class MotionExecutor:
         return future.result() if future.done() else None
 
     def command_gripper(self, width):
+        """Send a single-point gripper FollowJointTrajectory goal to the target opening (m)."""
         self.ensure_not_cancelled()
         if not self.gripper_client.wait_for_server(timeout_sec=3.0):
             return False
@@ -87,6 +93,7 @@ class MotionExecutor:
         return bool(result and result.result.error_code == 0)
 
     def base_move_goal(self):
+        """Build a MoveGroup goal pre-populated with arm group, planning limits, and scaling."""
         goal = MoveGroup.Goal()
         request = goal.request
         request.group_name = self.node.get_parameter('arm_group').value
@@ -100,6 +107,7 @@ class MotionExecutor:
         return goal
 
     def move_pose(self, pose):
+        """Plan and execute to a TCP pose using a 5 mm sphere and 0.06 rad axis tolerances."""
         self.ensure_not_cancelled()
         goal = self.base_move_goal()
         constraints = Constraints()
@@ -126,6 +134,7 @@ class MotionExecutor:
         return self.execute_move_group(goal)
 
     def move_joints(self, positions, constraint_name='joint_target'):
+        """Plan and execute to a six-joint arm configuration (rad) with 0.01 rad tolerance."""
         self.ensure_not_cancelled()
         if len(positions) != 6:
             return False
@@ -147,6 +156,7 @@ class MotionExecutor:
         return self.move_joints([0.0] * 6, constraint_name='home')
 
     def execute_move_group(self, goal):
+        """Submit a MoveGroup goal and wait up to 60 s for MoveItErrorCodes.SUCCESS."""
         if not self.move_client.wait_for_server(timeout_sec=3.0):
             return False
         handle = self.wait_future(self.move_client.send_goal_async(goal), 5.0)
@@ -158,6 +168,7 @@ class MotionExecutor:
         return bool(result and result.result.error_code.val == MoveItErrorCodes.SUCCESS)
 
     def move_cartesian(self, destination):
+        """Compute, time-scale, and execute a collision-checked straight-line TCP path."""
         self.ensure_not_cancelled()
         if not self.cartesian_client.wait_for_service(timeout_sec=3.0):
             return False
@@ -195,6 +206,7 @@ class MotionExecutor:
         return bool(result and result.result.error_code.val == MoveItErrorCodes.SUCCESS)
 
     def slow_cartesian_trajectory(self, trajectory):
+        """Retime a Cartesian trajectory by active velocity_scale (v * s, a * s^2)."""
         if not 0.0 < self.velocity_scale <= 1.0:
             self.node.get_logger().error('active velocity scale must be within (0, 1]')
             return False

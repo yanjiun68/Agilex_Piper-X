@@ -1,8 +1,10 @@
 # Push the rack back using two recorded, joint-space poses.
 # The sequence is configured server-side; no goal fields are needed.
 ---
+# Result: completion status and diagnostic details on failure.
 bool goal_reached
 string failed_step
 string reason
 ---
+# Feedback: current lifecycle state string published by the coordinator.
 string state

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""Move the arm and gripper once to the configured ready pose and latch readiness."""
 import threading
 import time
 
@@ -48,6 +49,7 @@ class ReadyStateNode(Node):
             '/gripper_controller/follow_joint_trajectory',
             callback_group=self.callback_group)
         self.feedback_joints = set()
+        # TRANSIENT_LOCAL latches readiness so late-starting coordinators receive the current state.
         ready_qos = QoSProfile(
             depth=1, reliability=ReliabilityPolicy.RELIABLE,
             durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -65,12 +67,14 @@ class ReadyStateNode(Node):
 
     @staticmethod
     def wait_future(future, timeout):
+        """Poll an rclpy future until completion or timeout."""
         deadline = time.monotonic() + timeout
         while rclpy.ok() and not future.done() and time.monotonic() < deadline:
             time.sleep(0.02)
         return future.result() if future.done() else None
 
     def wait_for_system(self):
+        """Block up to 60 s until all joint feedback and MoveIt/gripper action servers exist."""
         required = {f'joint{i}' for i in range(1, 7)} | {'gripper'}
         deadline = time.monotonic() + 60.0
         while rclpy.ok() and time.monotonic() < deadline:
@@ -83,6 +87,7 @@ class ReadyStateNode(Node):
         return False
 
     def move_arm(self):
+        """Plan and execute a MoveIt joint-space goal to arm_positions."""
         goal = MoveGroup.Goal()
         request = goal.request
         request.group_name = self.get_parameter('arm_group').value
@@ -111,6 +116,7 @@ class ReadyStateNode(Node):
         return bool(result and result.result.error_code.val == MoveItErrorCodes.SUCCESS)
 
     def move_gripper(self):
+        """Send a single-point trajectory to position the gripper."""
         goal = FollowJointTrajectory.Goal()
         goal.trajectory.joint_names = ['gripper']
         point = JointTrajectoryPoint()
@@ -126,6 +132,7 @@ class ReadyStateNode(Node):
         return bool(result and result.result.error_code == 0)
 
     def run_once(self):
+        """Background startup sequence: wait, delay, move arm, move gripper, then latch ready."""
         if self.started:
             return
         self.started = True

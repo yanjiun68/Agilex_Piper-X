@@ -1,3 +1,4 @@
+"""Launch the pnp_grab_coordinator task node with resolved YAML overrides."""
 from piper_pick_place.configuration import load_pick_parameters
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
@@ -8,6 +9,7 @@ import os
 
 
 def start_coordinator(context):
+    """Resolve explicit recipe/observation overrides over pnp_pick.yaml defaults."""
     pick_path = LaunchConfiguration('pnp_pick_config').perform(context)
     pick = load_pick_parameters(pick_path)
     overrides = {}
@@ -21,6 +23,7 @@ def start_coordinator(context):
 
 
 def generate_launch_description():
+    """Declare coordinator launch arguments and spawn the node via OpaqueFunction."""
     package_share = get_package_share_directory('piper_pick_place')
     return LaunchDescription([
         DeclareLaunchArgument(

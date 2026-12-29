@@ -1,7 +1,11 @@
-# Place the bag currently held by the coordinator.
+# Place the bag currently held by the coordinator onto the configured platform pose.
 ---
+# True when the bag is released and the arm has returned to MoveIt home.
 bool goal_reached
+# Coordinator state where execution failed or rejected (empty on success).
 string failed_step
+# Human-readable outcome or failure reason.
 string reason
 ---
+# Current coordinator state name (e.g. BAG_MOVE_PLATFORM_RELEASE_POSE).
 string state

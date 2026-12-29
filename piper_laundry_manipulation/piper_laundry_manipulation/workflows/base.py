@@ -19,18 +19,22 @@ class Workflow:
         self.targets = targets
 
     def state(self, step):
+        """Publish a workflow step enum value or string through the coordinator state channel."""
         self.node.set_state(step.value if hasattr(step, 'value') else str(step))
 
     def trace(self, event, **details):
+        """Emit a structured machine-readable workflow event for field debugging."""
         self.node.trace_workflow_event(event, **details)
 
     def system_errors(self, *, require_perception=False):
+        """Collect shared hardware/MoveIt preconditions plus optional perception reset check."""
         errors = self.node.system_errors()
         if require_perception and not self.node.reset_observations_client.service_is_ready():
             errors.append('perception reset service unavailable; start Step 2')
         return errors
 
     def reset_and_wait_for_target(self, object_name, timeout_s, resetting_step, waiting_step):
+        """Invalidate prior detections, reset the perception node, and await a fresh stable target."""
         self.targets.reset(object_name)
         self.state(resetting_step)
         result = self.motion_wait_future(
@@ -68,6 +72,7 @@ class Workflow:
         if not math.isfinite(norm) or norm < 1e-9:
             raise RuntimeError('crumpled_shirt target has an invalid camera-depth orientation')
         from piper_laundry_manipulation.motion import rotate_vector_by_quaternion
+        # Optical +Z points from the camera toward the object; subtracting backs off toward the camera.
         camera_depth_in_base = rotate_vector_by_quaternion(
             (0.0, 0.0, 1.0), tuple(value / norm for value in quaternion))
         pose = PoseStamped()

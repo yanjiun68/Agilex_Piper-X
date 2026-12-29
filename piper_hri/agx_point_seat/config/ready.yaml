@@ -1,8 +1,10 @@
+# Shared ready pose used during bringup and as the HRIC coordinator start/holding pose.
 agx_hric_ready_state:
   ros__parameters:
     state_name: ready
     joint_state_topic: /feedback/joint_states
     arm_group: arm
+    # Target joint1..joint6 angles (rad).
     arm_positions:
       - 0.030211649352021846
       - 0.825226576927959
@@ -10,7 +12,8 @@ agx_hric_ready_state:
       - 0.018430676901060122
       - -0.29740410453983374
       - -0.1085943860590872
-    gripper_position: 0.09949999999999999
+    gripper_position: 0.09949999999999999  # Open gripper width (m); reused by task launch.
+    # Timing and MoveIt scaling for moving into the ready state.
     startup_delay_s: 2.0
     planning_time_s: 5.0
     velocity_scale: 0.10

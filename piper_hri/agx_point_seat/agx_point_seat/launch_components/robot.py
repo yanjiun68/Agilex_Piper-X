@@ -1,3 +1,4 @@
+"""Configure the SocketCAN interface (optionally) and launch the Piper arm MoveIt stack."""
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -9,11 +10,13 @@ import subprocess
 
 
 def setup_can(context):
+    """Ensure the configured CAN interface is UP at the requested bitrate when auto_can=true."""
     if LaunchConfiguration('auto_can').perform(context).lower() != 'true':
         return []
 
     interface = LaunchConfiguration('can_port').perform(context)
     bitrate = LaunchConfiguration('can_bitrate').perform(context)
+    # Reject shell/unexpected characters before passing interface or bitrate to ip/sudo.
     if not re.fullmatch(r'[A-Za-z0-9_.-]+', interface):
         raise RuntimeError(f'Invalid CAN interface name: {interface!r}')
     if not bitrate.isdigit() or int(bitrate) <= 0:
@@ -41,6 +44,7 @@ def setup_can(context):
         print(f'[CAN] {interface} already UP at {bitrate} bit/s')
         return []
 
+    # Cache sudo credentials once, then reconfigure via non-interactive sudo -n calls.
     print(f'[CAN] Configuring {interface} at {bitrate} bit/s (sudo required)...')
     subprocess.run(['sudo', '-v'], check=True)
     for command in (
@@ -62,6 +66,7 @@ def setup_can(context):
     return []
 
 def generate_launch_description():
+    """Declare CAN/arm arguments, bring up SocketCAN, and include the MoveIt arm launch."""
     source=os.path.join(get_package_share_directory('agx_arm_ctrl'),'launch','start_single_agx_arm_moveit.launch.py')
     args=[DeclareLaunchArgument('auto_can',default_value='true', choices=['true','false']),
           DeclareLaunchArgument('can_port',default_value='can0'),
@@ -72,7 +77,9 @@ def generate_launch_description():
           DeclareLaunchArgument(
               'publish_arm_robot_description', default_value='true',
               choices=['true', 'false']),
+          # Default 8.5 cm Z offset from link6 to gripper TCP (x, y, z, r, p, y).
           DeclareLaunchArgument('tcp_offset',default_value='[0.0, 0.0, 0.085, 0.0, 0.0, 0.0]')]
+    # auto_control_gate is disabled here because HRIC bringup manages readiness itself.
     include=IncludeLaunchDescription(PythonLaunchDescriptionSource(source),launch_arguments={
         'can_port':LaunchConfiguration('can_port'),'arm_type':LaunchConfiguration('arm_type'),
         'effector_type':'agx_gripper','follow':'true','speed_percent':LaunchConfiguration('speed_percent'),

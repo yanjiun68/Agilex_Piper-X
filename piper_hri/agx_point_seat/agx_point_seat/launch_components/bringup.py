@@ -4,6 +4,9 @@ from agx_point_seat.launch_components import perception, robot, task
 
 
 def generate_launch_description():
+    """Compose robot, ready pose, perception, and task launch descriptions."""
+    # compose_ready_bringup gates perception/tasks until the arm reaches ready.yaml
+    # and the wrist RealSense under /arm_camera/arm_camera is available.
     return compose_ready_bringup(
         package='agx_point_seat',
         robot=robot.generate_launch_description,

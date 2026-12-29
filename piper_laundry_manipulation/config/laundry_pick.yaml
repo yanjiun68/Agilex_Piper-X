@@ -1,31 +1,42 @@
+# Parameters for the Step 3 laundry grab coordinator and its action workflows.
+# Joint arrays list [joint1..joint6] in radians; lengths are in metres.
 agx_laundry_grab_coordinator:
   ros__parameters:
+    # MoveIt planning group and TF frames.
     arm_group: arm
     planning_frame: arm_base_link
     end_effector_link: tcp_link
+    # Perception topic naming: <prefix>/<perception_object><suffix>.
     object_target_topic_prefix: /agx_laundry/objects/
     object_target_topic_suffix: /target_pose
     object_stable_topic_suffix: /stable
     # Empty means the packaged laundry_grasp_recipes.yaml is used.
     grasp_recipes_path: ""
     observation_config_path: ""
+    # Hardware feedback and MoveIt/controller interfaces.
     joint_state_topic: /feedback/joint_states
     gripper_action: /gripper_controller/follow_joint_trajectory
     cartesian_service: /compute_cartesian_path
     execute_action: /execute_trajectory
+    # MoveIt planning budget and global velocity/acceleration scaling (0, 1].
     planning_time_s: 6.0
     velocity_scale: 0.30
     acceleration_scale: 0.15
     # Do not use a stable pose if the detector has not refreshed it recently.
     target_max_age_s: 2.0
+    # Cartesian path interpolation and acceptance threshold (jump_threshold=0 disables check).
     cartesian_step_m: 0.005
     cartesian_min_fraction: 0.95
     cartesian_jump_threshold: 0.0
 
+    # Gripper stroke widths (metres) and trajectory duration (seconds).
     gripper_open_m: 0.0995
     gripper_closed_m: 0.0
     gripper_motion_s: 2.0
 
+    # Safety bounding boxes [x, y, z] in planning_frame (metres):
+    # workspace_* gates detected object targets (also forwarded to perception);
+    # tcp_workspace_* gates commanded TCP destinations.
     workspace_min: [-1.20, -1.20, -0.50]
     workspace_max: [1.20, 1.20, 1.50]
     tcp_workspace_min: [0.15, -0.45, -0.50]

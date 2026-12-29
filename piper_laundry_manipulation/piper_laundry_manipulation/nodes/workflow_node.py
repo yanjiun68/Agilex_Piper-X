@@ -37,6 +37,7 @@ from piper_laundry_manipulation.workflows.place import PlaceWorkflow
 from piper_laundry_manipulation.workflows.fold import FoldWorkflow
 
 
+# Default MoveIt home posture and calibrated collar-observation posture (radians).
 MOVEIT_HOME_JOINT_POSITIONS = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 FOLD_ALIGNMENT_JOINT_POSITIONS = [
     0.0, 0.6527705935383993, -1.0398148084606618,
@@ -402,6 +403,7 @@ class LaundryGrabCoordinator(MotionMixin, Node):
             goal_handle, PickWasher, self.pick_washer_workflow)
 
     def execute_place(self, goal_handle):
+        """Execute the fixed two-pose watch Place workflow."""
         return self.workflow_runner.execute(goal_handle, Place, self.place_workflow)
 
     def execute_fold(self, goal_handle):
@@ -739,6 +741,7 @@ class LaundryGrabCoordinator(MotionMixin, Node):
             self.set_state(f'FOLD_LIFTING_CRUMPLED_SHIRT_{shirt_lift_m * 100.0:G}CM')
             if not self.move_cartesian(lift):
                 raise RuntimeError('failed Cartesian lift after crumpled shirt grasp')
+            # Phase 3: Advance along the current TCP local +Z axis, level J4/J5, release, and home.
             transform = self.current_tcp_transform('before crumpled shirt TCP +Z motion')
             rotation = transform.transform.rotation
             quaternion = [rotation.x, rotation.y, rotation.z, rotation.w]

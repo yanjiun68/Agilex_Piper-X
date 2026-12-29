@@ -10,7 +10,10 @@ from piper_pick_place.motion import rotate_vector_by_quaternion
 
 
 class RackPushPlaceStrategy:
+    """Detection-guided rack push mixin that aligns TCP to a fresh rack centre."""
+
     def push_detected_rack(self):
+        """Reacquire rack centre at preplace, align, close gripper, and push forward."""
         push = self.recipes['rack']['rack_push']
         if not self.reset_observations_client.service_is_ready():
             raise RuntimeError('perception reset service unavailable for rack push')

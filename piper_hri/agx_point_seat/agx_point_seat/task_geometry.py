@@ -36,6 +36,7 @@ def rotation_between_vectors(source, destination):
     b = [v/bn for v in b]
     dot = max(-1.0, min(1.0, sum(a[i]*b[i] for i in range(3))))
     if dot < -0.999999:
+        # Antiparallel vectors have infinitely many 180-degree axes; pick an orthogonal helper.
         helper = [1.0, 0.0, 0.0] if abs(a[0]) < 0.9 else [0.0, 1.0, 0.0]
         axis = [a[1]*helper[2]-a[2]*helper[1],
                 a[2]*helper[0]-a[0]*helper[2],

@@ -16,6 +16,7 @@ PIXELS_PER_MM = 12  # approximately 305 dpi
 
 
 def main():
+    """Render the configured ChArUco board to PNG and exact-scale landscape A4 PDF."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     parser.add_argument('--output-dir', type=Path,
@@ -30,6 +31,7 @@ def main():
 
     board = make_board(params)
 
+    # Convert physical board dimensions (mm) to raster pixels for crisp printing.
     board_width_mm = int(params['squares_x']) * float(params['square_length']) * 1000
     board_height_mm = int(params['squares_y']) * float(params['square_length']) * 1000
     image_size = (
@@ -43,6 +45,7 @@ def main():
     page_width, page_height = landscape(A4)
     board_width = board_width_mm * mm
     board_height = board_height_mm * mm
+    # Reserve 25 mm vertically for the bottom print-scale verification rule.
     if board_width > page_width or board_height > page_height - 25 * mm:
         raise ValueError('Board does not fit on landscape A4 with a print-scale margin')
     origin_x = (page_width - board_width) / 2.0

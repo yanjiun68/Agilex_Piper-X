@@ -70,6 +70,8 @@ def compute_place_targets(corners, offsets=SLOT_OFFSETS_M):
 
 
 class RackPlaceTargets(Node):
+    """Subscribe to RackCorners and broadcast three derived Place slot TF frames."""
+
     def __init__(self):
         super().__init__('agx_pnp_rack_place_targets')
         self.declare_parameter('corner_topic', '/agx_pnp/rack/corners')
@@ -99,11 +101,13 @@ class RackPlaceTargets(Node):
                                  self.on_corners, 10)
 
     def on_corners(self, corners):
+        """Cache the latest RackCorners message and optionally republish slot TFs."""
         self.latest_corners = corners
         if self.get_parameter('publish_continuously').value:
             self.send_targets(corners, require_new=True)
 
     def publish_targets(self, _, response):
+        """Trigger service callback: rebroadcast slot TFs from the latest valid corners."""
         if self.latest_corners is not None:
             response.success = self.send_targets(self.latest_corners, require_new=False)
         response.message = ('Published rack place target transforms' if response.success else
@@ -111,6 +115,7 @@ class RackPlaceTargets(Node):
         return response
 
     def send_targets(self, corners, *, require_new):
+        """Validate message age/freshness, compute slot positions, and broadcast TFs."""
         stamp_ns = corners.header.stamp.sec * 1_000_000_000 + corners.header.stamp.nanosec
         now_ns = self.get_clock().now().nanoseconds
         if (not corners.header.frame_id or (require_new and stamp_ns <= self.last_stamp_ns) or
@@ -139,6 +144,7 @@ class RackPlaceTargets(Node):
 
 
 def main(args=None):
+    """Spin the rack Place target TF broadcaster node."""
     rclpy.init(args=args)
     node = RackPlaceTargets()
     try:

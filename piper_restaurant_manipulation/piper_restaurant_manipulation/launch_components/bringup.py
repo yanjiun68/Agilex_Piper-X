@@ -16,6 +16,7 @@ def start_components(context):
     share = get_package_share_directory('piper_restaurant_manipulation')
     pick_path = LaunchConfiguration('restaurant_pick_config').perform(context)
     pick = load_pick_parameters(pick_path)
+    # Resolve recipe and observation paths once so Step 1, Step 2, and Step 3 share identical configs.
     recipes = (LaunchConfiguration('grasp_recipes_path').perform(context) or
                pick.get('grasp_recipes_path', ''))
     observation = (
@@ -23,6 +24,7 @@ def start_components(context):
         pick.get('observation_config_path', '') or
         os.path.join(share, 'config', 'restaurant_observation.yaml'))
 
+    # Compose scoped component launches to keep each step's arguments isolated.
     robot_actions = compose_component(robot.generate_launch_description, {
         'observation_config_path': observation,
         'auto_can': LaunchConfiguration('auto_can'),

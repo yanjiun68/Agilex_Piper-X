@@ -1,3 +1,4 @@
+"""Perception launch component: wrist RealSense, static camera TF, detector, and view."""
 from agx_arm_ctrl.camera_launch import wrist_realsense
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
@@ -9,7 +10,9 @@ import os
 import yaml
 
 def generate_launch_description():
+    """Launch the wrist camera, optional static extrinsic TF, detector node, and debug viewer."""
     pkg=get_package_share_directory('piper_serve')
+    # Load calibrated hand-eye extrinsics and share workspace bounds with the coordinator config.
     with open(os.path.join(pkg, 'config', 'camera_extrinsics.yaml'), encoding='utf-8') as stream:
         extrinsics = yaml.safe_load(stream)
     with open(os.path.join(pkg, 'config', 'wipe.yaml'), encoding='utf-8') as stream:
@@ -31,6 +34,7 @@ def generate_launch_description():
           DeclareLaunchArgument('camera_qy',default_value=quaternion[1]), DeclareLaunchArgument('camera_qz',default_value=quaternion[2]),
           DeclareLaunchArgument('camera_qw',default_value=quaternion[3])]
     realsense = wrist_realsense('camera')
+    # Override workspace bounds from wipe.yaml so perception and planning share one source of truth.
     detector=Node(package='piper_serve',executable='towel_pose_node',output='screen',
                   name='agx_wipe_table_detector',
                   parameters=[os.path.join(pkg,'config','towel_perception.yaml'),
@@ -42,6 +46,7 @@ def generate_launch_description():
         name='agx_wipe_table_detection_view', output='screen',
         arguments=['/agx_wipe_table/debug_image'],
         condition=IfCondition(LaunchConfiguration('show_detection_view')))
+    # Publish the calibrated link6 -> camera_link TF only when configured/enabled.
     camera_tf=Node(package='tf2_ros',executable='static_transform_publisher',
                    name='agx_wipe_table_camera_tf',
                    condition=IfCondition(LaunchConfiguration('publish_camera_tf')),

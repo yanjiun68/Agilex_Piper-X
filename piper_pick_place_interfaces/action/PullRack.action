@@ -1,8 +1,10 @@
 # Pull the currently visible rack using a dedicated, calibrated sequence.
 # The action acquires its own fresh stable rack target; no goal fields needed.
 ---
+# Result: completion status and diagnostic details on failure.
 bool goal_reached
 string failed_step
 string reason
 ---
+# Feedback: current lifecycle state string published by the coordinator.
 string state

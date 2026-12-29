@@ -1,12 +1,14 @@
 # Future custom-place contract. Set use_target_pose=true to request a pose in
 # target_pose.header.frame_id; otherwise location_name identifies a configured
 # place profile. Motion behaviour is intentionally not implemented yet.
-bool use_target_pose
-geometry_msgs/PoseStamped target_pose
-string location_name
+bool use_target_pose                # Select target_pose over location_name when true.
+geometry_msgs/PoseStamped target_pose  # Desired place pose in header.frame_id.
+string location_name                # Named place profile when use_target_pose is false.
 ---
-bool goal_reached
-string failed_step
-string reason
+# Result
+bool goal_reached    # True once placement completes and the arm returns home.
+string failed_step   # Workflow step label where execution failed or aborted.
+string reason        # Human-readable failure or cancellation description.
 ---
-string state
+# Feedback
+string state         # Current workflow state/step identifier.

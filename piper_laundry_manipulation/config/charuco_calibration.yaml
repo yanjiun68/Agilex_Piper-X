@@ -2,28 +2,36 @@
 # ChArUco 标定板和标定参数。长度与距离的单位均为米。
 charuco_calibration:
   ros__parameters:
+    # Board geometry and ArUco dictionary (legacy_pattern=false matches OpenCV >=4.6 layout).
     squares_x: 9
     squares_y: 7
     square_length: 0.025
     marker_length: 0.01875
     dictionary: DICT_4X4_50
     legacy_pattern: false
+    # Expected camera stream resolution (pixels) and ROS distortion model.
     image_width: 640
     image_height: 480
     distortion_model: plumb_bob
+    # ChArUco corner detection quality thresholds.
     min_detected_corners: 16
     recommended_detected_corners: 24
     corner_refinement: true
+    # Intrinsic calibration sample count and target RMS reprojection error.
     intrinsic_samples: 40
     target_reprojection_error_px: 0.5
+    # Eye-in-hand calibration solver and sample count (only PARK eye-in-hand is supported).
     hand_eye_samples: 40
     hand_eye_method: PARK
     eye_in_hand: true
+    # Acceptable camera-to-board centre distance range (metres).
     working_distance: 0.40
     min_sampling_distance: 0.30
     max_sampling_distance: 0.60
+    # Timing guards between consecutive accepted captures (seconds).
     capture_interval_sec: 1.0
     settling_time_sec: 1.0
+    # Motion-blur filter applied before corner detection.
     reject_blurred_images: true
     # Variance of the grayscale Laplacian. Tune for the camera and lighting.
     # 灰度图拉普拉斯方差阈值，需根据相机和照明调整。

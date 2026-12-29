@@ -38,6 +38,7 @@ OFFSETS = [
 
 
 def transform_matrix(translation, quaternion):
+    """Build a 4x4 homogeneous transform matrix from translation and [x, y, z, w] quaternion."""
     x, y, z, w = quaternion
     rotation = np.array([
         [1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w)],
@@ -48,15 +49,18 @@ def transform_matrix(translation, quaternion):
 
 
 def tf_matrix(msg: TransformStamped):
+    """Convert a TransformStamped message into a 4x4 homogeneous transform matrix."""
     t, q = msg.transform.translation, msg.transform.rotation
     return transform_matrix([t.x, t.y, t.z], [q.x, q.y, q.z, q.w])
 
 
 def rotation_angle(rotation):
+    """Return the geodesic rotation angle (radians) of a 3x3 rotation matrix."""
     return math.acos(np.clip((np.trace(rotation) - 1.0) / 2.0, -1.0, 1.0))
 
 
 def matrix_to_xyz_rpy(matrix):
+    """Extract translation XYZ (metres) and extrinsic RPY Euler angles (radians)."""
     rotation = matrix[:3, :3]
     pitch = math.atan2(-rotation[2, 0], math.hypot(rotation[0, 0], rotation[1, 0]))
     if abs(math.cos(pitch)) > 1e-8:
@@ -68,6 +72,8 @@ def matrix_to_xyz_rpy(matrix):
 
 
 class Calibrator(Node):
+    """Legacy 7x10 screen-board eye-in-hand calibrator comparing OpenCV hand-eye solvers."""
+
     def __init__(self):
         super().__init__('screen_handeye_calibrator')
         self.cb = ReentrantCallbackGroup(); self.bridge = CvBridge()
@@ -115,6 +121,7 @@ class Calibrator(Node):
         return bool(result and result.result.error_code.val == MoveItErrorCodes.SUCCESS)
 
     def capture_pose(self):
+        """Average 8 PnP observations (median translation) and pair with base->link6 TF."""
         estimates = []
         deadline = time.monotonic() + 8.0
         while len(estimates) < 8 and time.monotonic() < deadline:
@@ -145,6 +152,7 @@ class Calibrator(Node):
         return base_to_gripper, target_to_camera
 
     def solve(self):
+        """Run all OpenCV hand-eye solvers and pick the lowest fixed-board RMS error."""
         rotations_g2b = [sample[0][:3, :3] for sample in self.samples]
         translations_g2b = [sample[0][:3, 3] for sample in self.samples]
         rotations_t2c = [sample[1][:3, :3] for sample in self.samples]
@@ -178,6 +186,7 @@ class Calibrator(Node):
         return results[0]
 
     def run(self):
+        """Move through OFFSETS around READY, capture poses, solve, log result, and return."""
         try:
             if not self.move.wait_for_server(timeout_sec=20.0):
                 raise RuntimeError('/move_action unavailable')

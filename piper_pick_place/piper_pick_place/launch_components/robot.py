@@ -35,6 +35,7 @@ def setup_can(context):
     is_up = 'state UP' in current
     match = re.search(r'\bbitrate\s+(\d+)\b', current)
     current_bitrate = int(match.group(1)) if match else None
+    # Skip sudo reconfiguration if the adapter is already up at the desired bitrate.
     if is_up and current_bitrate == int(bitrate):
         print(f'[CAN] {interface} already UP at {bitrate} bit/s')
         return []
@@ -93,6 +94,8 @@ def generate_launch_description():
               'gripper_default_effort', default_value='2.0',
               description='AgileX gripper force in N (the driver permits 0.5 to 3.0).'),
           DeclareLaunchArgument('tcp_offset',default_value='[0.0, 0.0, 0.085, 0.0, 0.0, 0.0]')]
+    # Delegate driver and MoveIt bringup to agx_arm_ctrl with the PiPER gripper
+    # and TCP offset; disable auto_control_gate because the coordinator owns gating.
     include=IncludeLaunchDescription(PythonLaunchDescriptionSource(source),launch_arguments={
         'can_port':LaunchConfiguration('can_port'),'arm_type':LaunchConfiguration('arm_type'),
         'auto_enable': LaunchConfiguration('auto_enable'),

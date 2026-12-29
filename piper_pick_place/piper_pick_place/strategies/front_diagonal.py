@@ -16,6 +16,7 @@ class FrontDiagonalGrasp:
         self.log_info = log_info
 
     def _grasp_pose(self, name, path, target, pregrasp_tcp):
+        """Compute the final TCP grasp pose from the locked target, offsets, and orientation mode."""
         grasp = PoseStamped()
         grasp.header = copy.deepcopy(target.header)
         grasp.pose.position = copy.deepcopy(target.pose.position)

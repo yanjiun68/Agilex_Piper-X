@@ -1,5 +1,7 @@
+# Task execution parameters for the AGX HRIC coordinator node (hric_coordinator).
 agx_hric_coordinator:
   ros__parameters:
+    # MoveIt planning group, reference frames, topics, and action/service endpoints.
     arm_group: arm
     planning_frame: arm_base_link
     end_effector_link: tcp_link
@@ -10,6 +12,7 @@ agx_hric_coordinator:
     cartesian_service: /compute_cartesian_path
     execute_action: /execute_trajectory
 
+    # Planning timeout, MoveIt/Cartesian velocity-acceleration scaling, and target freshness.
     planning_time_s: 6.0
     point_velocity_scale: 0.30
     point_acceleration_scale: 0.15
@@ -21,34 +24,37 @@ agx_hric_coordinator:
 
     # Chair pointing: move to the shared ready pose, point, then return home.
     point_hold_s: 3.0
-    pointing_distance_m: 0.20
+    pointing_distance_m: 0.20  # Forward Cartesian travel along aimed TCP axis.
     pointing_axis_tcp: [0.0, 0.0, 1.0]
-    pointing_right_offset_m: 0.06
+    pointing_right_offset_m: 0.06  # Lateral offset along aimed right_axis_tcp.
     right_axis_tcp: [1.0, 0.0, 0.0]
-    target_clearance_m: 0.05
+    target_clearance_m: 0.05  # Minimum distance left between TCP and chair target.
 
     # Bag-handle grasp: preserve the fixed-offset approach, with the grasp
     # target lifted 5 cm from its previous value to avoid reaching below it.
-    bag_pregrasp_distance_m: 0.16
-    bag_position_offset_base: [-0.004, -0.080, 0.003]
-    bag_approach_distance_m: 0.09
+    bag_pregrasp_distance_m: 0.16  # Backoff along TCP approach axis before grasp approach.
+    bag_position_offset_base: [-0.004, -0.080, 0.003]  # Empirical XYZ correction in arm_base_link (m).
+    bag_approach_distance_m: 0.09  # Forward Cartesian plunge from pregrasp pose.
     bag_approach_axis_tcp: [0.0, 0.0, 1.0]
 
+    # Gripper target and Cartesian path generation settings.
     gripper_closed_m: 0.0
     gripper_motion_s: 1.2
     cartesian_step_m: 0.005
-    cartesian_min_fraction: 0.95
-    cartesian_jump_threshold: 0.0
+    cartesian_min_fraction: 0.95  # Minimum solved fraction of requested Cartesian path.
+    cartesian_jump_threshold: 0.0  # Disabled when 0.0.
 
+    # Conservative XYZ safety bounds in arm_base_link (m).
     chair_workspace_min: [-1.20, -1.20, -0.50]
     chair_workspace_max: [1.20, 1.20, 1.50]
     bag_workspace_min: [0.15, -0.45, 0.02]
     bag_workspace_max: [0.65, 0.45, 0.60]
     tcp_workspace_min: [0.15, -0.45, 0.00]
     tcp_workspace_max: [0.65, 0.45, 0.60]
-    tcp_configured: true
+    tcp_configured: true  # Safety gate confirming TCP offset matches physical gripper.
 
     # Validated direct release pose for /agx_hric/tasks/place_bag. The gripper remains
     # closed while moving here, opens at this pose, then the arm returns home.
     platform_configured: true
+    # Six joint angles (rad) for joint1..joint6 at the platform release pose.
     platform_preplace_arm_positions: [0.03569198320328404, 1.9546989490635696, -1.3269738302912888, 0.0, 0.8954586260282108, -0.1171814059788993]

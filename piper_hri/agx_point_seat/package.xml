@@ -5,21 +5,35 @@
   <description>RealSense chair detection and MoveIt pointing for an AGX arm.</description>
   <maintainer email="agilexrobotics@gmail.com">agx</maintainer>
   <license>Apache-2.0</license>
+  <!-- Build tool -->
   <buildtool_depend>ament_python</buildtool_depend>
+
+  <!-- ROS 2 core client and package index lookup -->
   <exec_depend>rclpy</exec_depend><exec_depend>ament_index_python</exec_depend>
+
+  <!-- Standard ROS message and service types -->
   <exec_depend>geometry_msgs</exec_depend><exec_depend>sensor_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend><exec_depend>std_srvs</exec_depend>
+
+  <!-- Arm trajectory, MoveIt planning, and collision primitives -->
   <exec_depend>trajectory_msgs</exec_depend><exec_depend>control_msgs</exec_depend>
   <exec_depend>moveit_msgs</exec_depend><exec_depend>shape_msgs</exec_depend>
+
+  <!-- TF2 transforms, perception, camera driver, and debug viewer -->
   <exec_depend>tf2_ros</exec_depend><exec_depend>tf2_geometry_msgs</exec_depend>
   <exec_depend>cv_bridge</exec_depend><exec_depend>realsense2_camera</exec_depend>
   <exec_depend>rqt_image_view</exec_depend>
+
+  <!-- Workspace packages for arm control, MoveIt, interfaces, and luggage detection -->
   <exec_depend>agx_arm_ctrl</exec_depend><exec_depend>agx_arm_moveit</exec_depend>
   <exec_depend>piper_hri_interfaces</exec_depend>
   <exec_depend>agx_carry_luggage</exec_depend>
+
+  <!-- Python runtime libraries used by nodes and ChArUco calibration tools -->
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-opencv</exec_depend>
+  <!-- Used by tools/generate_charuco_board.py to export printable A4 PDFs -->
   <exec_depend>python3-reportlab</exec_depend>
   <export><build_type>ament_python</build_type></export>
 </package>

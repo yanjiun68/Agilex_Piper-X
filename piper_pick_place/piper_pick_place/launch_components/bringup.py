@@ -27,6 +27,8 @@ def start_components(context):
 
     simulation = LaunchConfiguration('backend').perform(context) == 'simulation'
     sim_time = ParameterValue(LaunchConfiguration('simulation_use_sim_time'), value_type=bool)
+    # Always start rack helper nodes dormant; callers enable detection explicitly
+    # via /agx_pnp/rack/set_detection_enabled so the rack model stays idle by default.
     rack_nodes = [
         Node(package='piper_pick_place', executable='rack_corners_detector',
              name='agx_pnp_rack_corners_detector', output='screen',
@@ -82,6 +84,8 @@ def start_components(context):
         'publish_camera_tf': LaunchConfiguration('publish_camera_tf'),
     })
     task_actions = compose_component(task.generate_launch_description, task_arguments)
+    # Delay task bringup until the arm camera stream is live and the optional
+    # startup observation view move completes.
     return [
         robot_actions, perception_actions,
         *start_view(context, task=task_actions, observation=observation,

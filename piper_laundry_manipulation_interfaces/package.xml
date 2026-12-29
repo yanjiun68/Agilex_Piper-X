@@ -5,13 +5,21 @@
   <description>Laundry-scoped ROS action interfaces.</description>
   <maintainer email="agilexrobotics@gmail.com">agx</maintainer>
   <license>Apache-2.0</license>
+
+  <!-- Build system and ROS IDL interface generation tools -->
   <buildtool_depend>ament_cmake</buildtool_depend>
-  <build_depend>geometry_msgs</build_depend>
   <buildtool_depend>rosidl_default_generators</buildtool_depend>
+
+  <!-- Message packages referenced by action definitions at build time -->
+  <build_depend>geometry_msgs</build_depend>
   <build_depend>std_msgs</build_depend>
+
+  <!-- Runtime IDL support and message packages required by generated interfaces -->
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>rosidl_default_runtime</exec_depend>
   <exec_depend>std_msgs</exec_depend>
+
+  <!-- Register this package as a ROS IDL interface package for ament discovery -->
   <member_of_group>rosidl_interface_packages</member_of_group>
   <export>
     <build_type>ament_cmake</build_type>

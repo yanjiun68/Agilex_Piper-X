@@ -5,6 +5,7 @@ class RackPushStrategy:
     """Push the rack back without perception-driven Cartesian motion."""
 
     def run_rack_push(self):
+        """Push the rack using either recorded joint poses or detection-guided push mode."""
         try:
             push = self.recipes['rack']['rack_push']
             if str(push.get('mode', 'recorded')).strip() == 'detection_guided':

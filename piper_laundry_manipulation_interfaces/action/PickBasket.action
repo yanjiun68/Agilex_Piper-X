@@ -2,8 +2,10 @@
 # crumpled_shirt target, make a 2 cm camera-depth preapproach, close the
 # gripper, and move to the configured post-grasp pose. The goal has no fields.
 ---
-bool goal_reached
-string failed_step
-string reason
+# Result
+bool goal_reached    # True once holding at the configured post-grasp pose.
+string failed_step   # Workflow step label where execution failed or aborted.
+string reason        # Human-readable failure or cancellation description.
 ---
-string state
+# Feedback
+string state         # Current workflow state/step identifier.

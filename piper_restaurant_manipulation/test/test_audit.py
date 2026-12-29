@@ -20,6 +20,7 @@ from test_refactor import Host, RECIPES, ROOT, pose
 
 @pytest.mark.parametrize('fail', [False, True])
 def test_terminal_grasp_state_published_after_busy_cleared(fail):
+    # Verify running=False and final stage are updated before publishing the terminal state.
     host = Host()
     host.running, host.stage = True, 'MOVING_TO_PREGRASP'
     observations = []
@@ -34,6 +35,7 @@ def test_terminal_grasp_state_published_after_busy_cleared(fail):
 
 
 def test_place_zeros_joint5_before_releasing_then_returns_home():
+    # Verify joint5_zero_before_release inserts a J5=0 move before opening the gripper and homing.
     host = Host()
     host.running, host.stage = True, 'HOLDING'
     snapshots = []
@@ -54,6 +56,7 @@ def test_place_zeros_joint5_before_releasing_then_returns_home():
 
 
 def test_cup_place_descends_seven_cm_after_zeroing_joint5():
+    # Verify cup applies its 7 cm Cartesian descent after reaching place and zeroing J5.
     host = Host('cup')
     host.running, host.stage = True, 'HOLDING'
     host.params['planning_frame'] = 'arm_base_link'
@@ -68,6 +71,7 @@ def test_cup_place_descends_seven_cm_after_zeroing_joint5():
 
 
 def test_pocky_place_first_descends_five_cm_before_moving_to_place():
+    # Verify pocky runs its 5 cm initial Cartesian descent prior to moving to the place pose.
     host = Host('pocky')
     host.running, host.stage = True, 'HOLDING'
     host.params['planning_frame'] = 'arm_base_link'
@@ -81,6 +85,7 @@ def test_pocky_place_first_descends_five_cm_before_moving_to_place():
 
 
 def test_lemon_place_releases_at_pregrasp_and_keeps_gripper_open_at_home():
+    # Verify place_at_pregrasp and close_gripper_after_place=false are honored.
     host = Host('lemon')
     host.running, host.stage = True, 'HOLDING'
     Coordinator.place_locked_object(host)
@@ -92,6 +97,7 @@ def test_lemon_place_releases_at_pregrasp_and_keeps_gripper_open_at_home():
 
 
 def test_observation_ready_publication_is_immediately_usable(monkeypatch):
+    # Verify TARGET_LOCKED is published only after running=False, stage=IDLE, and observation set.
     host = Host()
     host.running, host.stage = True, 'PREPARING'
     host.reset_observations_client.call_async = lambda request: S(success=True)
@@ -105,6 +111,7 @@ def test_observation_ready_publication_is_immediately_usable(monkeypatch):
 
 
 def test_old_and_future_capture_times_do_not_become_fresh_on_receipt():
+    # Verify freshness checks capture stamp age, rejecting stale and future-dated poses.
     host = Host()
     host.now_ns = 100000000000
     host.on_object_target('milk', pose(stamp=1))
@@ -116,6 +123,7 @@ def test_old_and_future_capture_times_do_not_become_fresh_on_receipt():
 
 
 def test_yaml_duplicate_key_is_not_silently_accepted(tmp_path):
+    # Verify UniqueKeyLoader rejects duplicate YAML keys instead of silently overwriting.
     path = tmp_path / 'duplicate.yaml'
     path.write_text('object_recipes:\n  milk: {}\n  milk: {}\n')
     with pytest.raises(ValueError, match='duplicate YAML key'):
@@ -141,6 +149,7 @@ def test_configuration_conflicts_fail_explicitly(tmp_path, mutation, expected):
 
 
 def launch_nodes(filename, overrides):
+    """Evaluate a launch file's OpaqueFunction node builders without starting ROS processes."""
     module = runpy.run_path(str(ROOT / 'launch' / filename))
     description = module['generate_launch_description']()
     context = LaunchContext()
@@ -158,6 +167,7 @@ def launch_nodes(filename, overrides):
 
 @pytest.mark.parametrize('explicit', ['', '/tmp/explicit_recipes.yaml'])
 def test_step2_step3_use_identical_effective_recipe_and_workspace(tmp_path, explicit):
+    # Verify Step 2 and Step 3 resolve matching recipe paths and workspace bounds.
     pick = yaml.safe_load((ROOT / 'config/restaurant_pick.yaml').read_text())
     params = pick['agx_restaurant_grab_coordinator']['ros__parameters']
     params['grasp_recipes_path'] = '/tmp/pick_recipes.yaml'
@@ -177,6 +187,7 @@ def test_step2_step3_use_identical_effective_recipe_and_workspace(tmp_path, expl
 
 
 def test_legacy_pick_parameters_are_not_silently_ignored(tmp_path):
+    # Verify migrated per-object parameters in restaurant_pick.yaml fail loudly.
     from piper_restaurant_manipulation.configuration import load_pick_parameters
     path = tmp_path / 'old_pick.yaml'
     path.write_text(yaml.safe_dump({'agx_restaurant_grab_coordinator': {
@@ -187,6 +198,7 @@ def test_legacy_pick_parameters_are_not_silently_ignored(tmp_path):
 
 @pytest.mark.parametrize('explicit', ['', '/tmp/explicit_view.yaml'])
 def test_all_in_one_passes_one_observation_to_step1_and_step3(tmp_path, explicit):
+    # Verify bringup forwards one consistent observation_config_path to robot and task launches.
     from piper_restaurant_manipulation.launch_components import bringup
     from launch.actions import SetLaunchConfiguration
     pick = yaml.safe_load((ROOT / 'config/restaurant_pick.yaml').read_text())

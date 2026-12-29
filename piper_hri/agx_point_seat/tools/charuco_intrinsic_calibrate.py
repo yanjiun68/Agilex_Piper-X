@@ -30,6 +30,7 @@ def is_duplicate(corners, ids, previous):
 
 def main(default_image_topic='/arm_camera/arm_camera/color/image_raw',
          default_camera_info_topic='/arm_camera/arm_camera/color/camera_info'):
+    """CLI entry point capturing varied board views and writing a ROS camera calibration YAML."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     parser.add_argument('--image-topic', default=default_image_topic)
@@ -72,6 +73,7 @@ def main(default_image_topic='/arm_camera/arm_camera/color/image_raw',
         for obj, img, rotation, translation in zip(object_points, image_points, rotations, translations):
             projected, _ = cv2.projectPoints(obj, rotation, translation, matrix, distortion)
             per_view.append(float(np.sqrt(np.mean(np.sum((projected - img) ** 2, axis=2)))))
+        # Unrectified 3x4 projection matrix [K | 0] for ROS camera_calibration YAML format.
         projection = [float(matrix[0, 0]), 0.0, float(matrix[0, 2]), 0.0,
                       0.0, float(matrix[1, 1]), float(matrix[1, 2]), 0.0,
                       0.0, 0.0, 1.0, 0.0]

@@ -7,12 +7,16 @@ from piper_laundry_manipulation.workflows.base import Workflow
 
 
 class PickWasherWorkflow(Workflow):
+    """Observe a crumpled shirt in the washer, approach in two stages, grasp, and return home."""
+
     operation_name = 'pick_washer'
 
     def succeeded(self, state, stage):
+        """Return true once the shirt is grasped and the arm has returned home."""
         return (state == PickWasherStep.RETURNED_HOME.value and stage == 'IDLE')
 
     def begin(self):
+        """Validate config and system readiness, then start `run()` on a daemon thread."""
         with self.node.motion_lock:
             if self.node.running:
                 return False, 'motion busy'
@@ -30,6 +34,7 @@ class PickWasherWorkflow(Workflow):
         return True, 'PICK_WASHER_STARTED'
 
     def run(self):
+        """Execute observation, target lock, two-stage depth approach, grasp, and return home."""
         try:
             config = PickWasherConfig.from_node(self.node)
             self.state(PickWasherStep.MOVING_TO_OBSERVATION)

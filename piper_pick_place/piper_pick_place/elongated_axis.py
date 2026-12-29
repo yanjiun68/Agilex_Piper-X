@@ -35,6 +35,7 @@ def axial_mean(angles):
 
 def _mask_axis(image, bbox, padding_ratio, min_contrast, min_elongation,
                position_fraction, min_pixels):
+    """Segment the object in Lab space and compute its PCA major axis and grasp point."""
     height, width = image.shape[:2]
     x1, y1, x2, y2 = map(float, bbox)
     if x2 - x1 < 2.0 or y2 - y1 < 2.0:
@@ -126,6 +127,7 @@ def estimate_elongated_axis(image, bbox, *, padding_ratio=0.15, min_contrast=12.
 
 
 def _rotation_matrix(quaternion):
+    """Convert a unit quaternion in [x, y, z, w] order to a 3x3 rotation matrix."""
     x, y, z, w = (float(value) for value in quaternion)
     norm = math.sqrt(x * x + y * y + z * z + w * w)
     if not math.isfinite(norm) or norm < 1e-9:

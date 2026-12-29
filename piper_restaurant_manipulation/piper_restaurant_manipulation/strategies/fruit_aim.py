@@ -15,6 +15,7 @@ class FruitAimStrategy:
     """
 
     def fruit_aim_start_errors(self, name):
+        """Validate fruit_aim recipe parameters, commissioning mode, and TCP alignment bounds."""
         recipe = self.recipes[name]
         alignment = recipe.get('alignment', {})
         gripper = recipe.get('gripper', {})
@@ -114,6 +115,7 @@ class FruitAimStrategy:
 
     @staticmethod
     def fruit_visual_alignment_errors(alignment):
+        """Validate pixel-to-joint gains, step caps, tolerances, and iteration counts."""
         errors = []
         for key in ('pixel_tolerance_px', 'max_joint1_step_rad',
                     'min_joint23_step_rad', 'max_joint23_step_rad',
@@ -163,6 +165,7 @@ class FruitAimStrategy:
 
     @staticmethod
     def pose_stamp_ns(pose):
+        """Convert a PoseStamped header timestamp into integer nanoseconds."""
         return pose.header.stamp.sec * 1000000000 + pose.header.stamp.nanosec
 
     def wait_for_fresh_stable_fruit_target(self, name, not_before_ns, required, timeout_s):
@@ -206,6 +209,7 @@ class FruitAimStrategy:
 
     @staticmethod
     def tcp_alignment_error(transform, target_xyz, axis_tcp, expected_standoff_m):
+        """Return (lateral_m, axial_error_m, tool_angle_rad) along the TCP tool axis."""
         q = [float(transform.transform.rotation.x), float(transform.transform.rotation.y),
              float(transform.transform.rotation.z), float(transform.transform.rotation.w)]
         q_norm = math.sqrt(sum(value * value for value in q))
@@ -263,6 +267,7 @@ class FruitAimStrategy:
         return xy_error, standoff_error, angle
 
     def fresh_fruit_red_point_error(self, name, max_age_s, after_sequence=0):
+        """Return the latest red-point pixel error if newer than after_sequence and max_age_s."""
         source = self.perception_sources[name]
         with self.data_lock:
             error = self.red_point_errors.get(source)
@@ -276,6 +281,7 @@ class FruitAimStrategy:
 
     def wait_for_fruit_red_point_error(self, name, max_age_s, after_sequence,
                                        timeout_s):
+        """Poll until a fresh red-point pixel error arrives or raise on timeout/cancel."""
         deadline = time.monotonic() + timeout_s
         sequence = after_sequence
         while time.monotonic() < deadline:
@@ -289,6 +295,7 @@ class FruitAimStrategy:
 
     @staticmethod
     def bounded_joint23_step(value, minimum, maximum):
+        """Clamp non-zero step magnitude into [minimum, maximum] while preserving sign."""
         if abs(value) < 1e-9:
             return 0.0
         return math.copysign(max(minimum, min(maximum, abs(value))), value)
@@ -358,6 +365,7 @@ class FruitAimStrategy:
         raise RuntimeError('fruit red point did not centre before max_iterations')
 
     def run_fruit_aim(self):
+        """Execute visual alignment (when enabled), TCP standoff verification, and fruit grasp."""
         completion_observation = None
         # 完整水果流程：视觉居中 -> 等待相机移动后的新稳定目标 -> 校验 TCP 对准 -> 接近/夹取。
         try:

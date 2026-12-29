@@ -12,12 +12,16 @@ from piper_pick_place.configuration import observation_pose
 
 
 class ObservationMixin:
+    """Observation-view motion and post-motion target acquisition helpers."""
+
     def on_view_image(self, stream, message):
+        """Record the receipt time of the latest non-empty color or depth frame."""
         if message.width and message.height and message.data:
             with self.data_lock:
                 self.view_frame_times[stream] = time.monotonic()
 
     def cancel_view(self, goal):
+        """Flag cancellation for the active MoveToView goal and cancel its MoveGroup."""
         with self.motion_lock:
             if self.active_action_goal_handle is not goal:
                 return CancelResponse.ACCEPT
@@ -98,6 +102,7 @@ class ObservationMixin:
         return self.action_result(MoveToView, False, 'MOVE_TO_VIEW', reason)
 
     def prepare(self, _request, response):
+        """Validate readiness and start a background observation move for the selected object."""
         with self.motion_lock:
             if self.running or self.stage != 'IDLE':
                 return self.respond(response, False, 'motion busy or reset required')
@@ -127,6 +132,7 @@ class ObservationMixin:
         return self.respond(response, True, f'{name.upper()}_PREPARE_STARTED')
 
     def prepare_observation(self, name, profile, positions):
+        """Move to observation pose, reset perception, and wait to lock a fresh stable target."""
         try:
             self.set_state(f'{name.upper()}_MOVING_TO_{profile.upper()}')
             self.observation_motion = True

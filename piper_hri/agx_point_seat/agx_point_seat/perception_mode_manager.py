@@ -36,18 +36,22 @@ class PerceptionModeManager(Node):
         self.publish_mode()
 
     def publish_mode(self):
+        """Publish the latched active perception mode."""
         self.mode_pub.publish(String(data=self.mode))
         self.get_logger().info(f'Perception mode: {self.mode}')
 
     def on_chair_debug(self, image):
+        """Relay chair detector debug frames while chair mode is active."""
         if self.mode == 'chair':
             self.debug_pub.publish(image)
 
     def on_bag_debug(self, image):
+        """Relay bag detector debug frames while bag_handler mode is active."""
         if self.mode == 'bag_handler':
             self.debug_pub.publish(image)
 
     def detect_handler(self, _request, response):
+        """Switch perception from chair detection to bag-handle detection."""
         if self.mode == 'bag_handler':
             response.success = True
             response.message = 'bag-handler detection is already active'
@@ -89,6 +93,7 @@ class PerceptionModeManager(Node):
         return response
 
 def main(args=None):
+    """Spin the perception mode manager node."""
     rclpy.init(args=args)
     node = PerceptionModeManager()
     try:

@@ -9,6 +9,7 @@ class CenterApproachStrategy:
     """Move from a recorded pregrasp pose a fixed distance toward a target."""
 
     def run_center_approach(self):
+        """Move to pregrasp, close to pregrasp_gripper_m, advance toward target, and grasp."""
         try:
             name = self.locked_object
             recipe = self.recipes[name]

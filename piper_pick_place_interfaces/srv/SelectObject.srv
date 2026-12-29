@@ -1,6 +1,10 @@
+# Select a configured object (canonical name or alias) and start observation.
+# Request: target object name or alias from pnp_grasp_recipes.yaml.
 string object_name
 ---
+# Response: whether selection/observation started and its canonical name.
 bool success
 string message
 string object_name
+# True when the coordinator automatically launched the observation phase.
 bool auto_prepare

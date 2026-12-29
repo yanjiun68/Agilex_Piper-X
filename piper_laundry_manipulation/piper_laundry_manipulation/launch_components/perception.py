@@ -1,3 +1,4 @@
+"""Launch Step 2 perception: RealSense cameras, static eye-in-hand TF, detector, and debug view."""
 from agx_arm_ctrl.view_launch import compose_component
 from piper_laundry_manipulation.launch_components.cameras import (
     generate_launch_description as camera_actions,
@@ -14,6 +15,7 @@ import yaml
 
 
 def generate_launch_description():
+    """Build the perception launch description seeded from camera_extrinsics.yaml."""
     package_share = get_package_share_directory('piper_laundry_manipulation')
     with open(os.path.join(package_share, 'config', 'camera_extrinsics.yaml'),
               encoding='utf-8') as stream:
@@ -37,6 +39,7 @@ def generate_launch_description():
         DeclareLaunchArgument('robot_camera_serial', default_value=''),
         DeclareLaunchArgument('robot_camera_config', default_value=os.path.join(
             package_share, 'config', 'robot_camera.yaml')),
+        # Gate static TF publishing on camera_extrinsics.yaml `configured` flag by default.
         DeclareLaunchArgument('publish_camera_tf', default_value=str(
             bool(extrinsics['configured'])).lower()),
         DeclareLaunchArgument('camera_parent_frame',
@@ -62,6 +65,7 @@ def generate_launch_description():
         'robot_camera_config': LaunchConfiguration('robot_camera_config'),
     })
     def create_detector(context):
+        """Instantiate the detector node with workspace bounds from laundry_pick.yaml."""
         pick_path = LaunchConfiguration('laundry_pick_config').perform(context)
         pick = load_pick_parameters(pick_path)
         recipes_path = (LaunchConfiguration('grasp_recipes_path').perform(context)
@@ -76,6 +80,7 @@ def generate_launch_description():
                          'workspace_max': pick['workspace_max']}])]
 
     detector = OpaqueFunction(function=create_detector)
+    # Optional debug visualization showing YOLO boxes, stability progress, and depth aim points.
     view = Node(
         package='rqt_image_view', executable='rqt_image_view',
         name='agx_laundry_detection_view', output='screen',

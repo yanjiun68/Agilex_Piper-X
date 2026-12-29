@@ -29,6 +29,7 @@ from piper_serve_interfaces.action import (GraspTowel, ReleaseGripper,
 
 
 def rotate(vector, quaternion):
+    """Rotate a 3D vector by unit quaternion [x, y, z, w]."""
     x, y, z, w = quaternion
     vx, vy, vz = vector
     tx, ty, tz = 2 * (y * vz - z * vy), 2 * (z * vx - x * vz), 2 * (x * vy - y * vx)
@@ -37,6 +38,7 @@ def rotate(vector, quaternion):
 
 
 def multiply(left, right):
+    """Compose two quaternions given in [x, y, z, w] order."""
     x1, y1, z1, w1 = left
     x2, y2, z2, w2 = right
     return [w1*x2 + x1*w2 + y1*z2 - z1*y2, w1*y2 - x1*z2 + y1*w2 + z1*x2,
@@ -44,6 +46,7 @@ def multiply(left, right):
 
 
 def rotation_between(source, destination):
+    """Return the shortest-arc quaternion [x, y, z, w] aligning source with destination."""
     source_norm = math.sqrt(sum(value * value for value in source))
     destination_norm = math.sqrt(sum(value * value for value in destination))
     if source_norm < 1e-9 or destination_norm < 1e-9:
@@ -52,6 +55,7 @@ def rotation_between(source, destination):
     destination = [value / destination_norm for value in destination]
     dot = max(-1.0, min(1.0, sum(source[i] * destination[i] for i in range(3))))
     if dot < -0.999999:
+        # 180-degree rotation: pick an orthogonal helper axis to avoid a zero cross product.
         helper = [1.0, 0.0, 0.0] if abs(source[0]) < 0.9 else [0.0, 1.0, 0.0]
         axis = [source[1]*helper[2] - source[2]*helper[1],
                 source[2]*helper[0] - source[0]*helper[2],
@@ -67,6 +71,8 @@ def rotation_between(source, destination):
 
 
 class WipeCoordinator(Node):
+    """Action server coordinating grasp, six-pass wipe, and gripper-release motions."""
+
     def __init__(self):
         super().__init__('agx_wipe_table_coordinator')
         defaults = {
@@ -127,6 +133,7 @@ class WipeCoordinator(Node):
             self, GraspTowel, '/agx_wipe_table/grasp', self.execute_grasp,
             goal_callback=self.goal_callback, cancel_callback=self.cancel_callback,
             callback_group=self.callback_group)
+        # Single-action guard shared across all three action servers.
         self.motion_lock = threading.Lock(); self.target = None; self.stable = self.locked = self.ready = False
         self.joints = {}; self.running = False; self.cancel_requested = False
         self.active_motion_handle = None; self.set_state('IDLE')
@@ -139,6 +146,7 @@ class WipeCoordinator(Node):
     def on_ready(self, msg): self.ready = bool(msg.data)
     def on_joints(self, msg): self.joints.update(dict(zip(msg.name, msg.position)))
     def errors(self, need_cartesian=False):
+        """Return prerequisite failures preventing motion execution."""
         errors = []
         if not ({f'joint{i}' for i in range(1, 7)} | {'gripper'}).issubset(self.joints): errors.append('complete real joint feedback is unavailable')
         if self.get_parameter('require_startup_ready').value and not self.ready: errors.append('Step 1 has not reached wipe-ready')
@@ -156,12 +164,14 @@ class WipeCoordinator(Node):
         return GoalResponse.ACCEPT
 
     def cancel_callback(self, _goal_handle):
+        """Flag cancellation and forward it to any active MoveIt/gripper goal."""
         self.cancel_requested = True
         if self.active_motion_handle is not None:
             self.active_motion_handle.cancel_goal_async()
         return CancelResponse.ACCEPT
 
     def begin_action(self, need_cartesian=False):
+        """Atomically verify prerequisites and mark the coordinator busy."""
         with self.motion_lock:
             if self.running:
                 return 'motion busy'
@@ -206,6 +216,7 @@ class WipeCoordinator(Node):
             raise RuntimeError('cancelled')
 
     def execute_wipe(self, goal_handle):
+        """Run two passes over wipe_point_1..3 followed by returning to home."""
         error = self.begin_action()
         if error:
             return self.completed(goal_handle, WipeTable, False, error)
@@ -227,6 +238,7 @@ class WipeCoordinator(Node):
             self.end_action()
 
     def execute_release(self, goal_handle):
+        """Open the gripper to the configured release width."""
         error = self.begin_action()
         if error:
             return self.completed(goal_handle, ReleaseGripper, False, error)
@@ -242,6 +254,7 @@ class WipeCoordinator(Node):
             self.end_action()
 
     def execute_grasp(self, goal_handle):
+        """Validate the locked towel pose and execute open -> pregrasp -> approach -> close."""
         error = self.begin_action(need_cartesian=True)
         if error:
             return self.completed(goal_handle, GraspTowel, False, error)
@@ -281,6 +294,7 @@ class WipeCoordinator(Node):
             self.end_action()
 
     def valid_towel_target(self):
+        """Validate configuration flags, stability/lock state, frame, age, and workspace bounds."""
         if not self.get_parameter('camera_extrinsics_configured').value: return None, 'camera extrinsics are not configured'
         if not self.get_parameter('tcp_configured').value: return None, 'TCP offset is not configured'
         if not self.target or not self.stable or not self.locked: return None, 'no stable locked towel target'
@@ -291,10 +305,12 @@ class WipeCoordinator(Node):
         if not self.in_bounds(target, 'workspace_min', 'workspace_max'): return None, self.bounds_message('towel target', target)
         return target, None
     def freeze_towel(self, target):
+        """Publish the snapshot towel pose as a static TF frame for debugging."""
         frozen = TransformStamped(); frozen.header = copy.deepcopy(target.header); frozen.header.stamp = self.get_clock().now().to_msg()
         frozen.child_frame_id = 'agx_wip e_table_frozen_towel'; frozen.transform.translation.x = target.pose.position.x; frozen.transform.translation.y = target.pose.position.y; frozen.transform.translation.z = target.pose.position.z; frozen.transform.rotation = copy.deepcopy(target.pose.orientation); self.frozen_pub.sendTransform(frozen)
 
     def grasp_poses(self, target):
+        """Compute pregrasp, preapproach, and final poses along the current-TCP-to-target ray."""
         try: transform = self.tf_buffer.lookup_transform(self.get_parameter('planning_frame').value, self.get_parameter('end_effector_link').value, rclpy.time.Time())
         except TransformException as exc: raise RuntimeError(f'current TCP transform unavailable: {exc}') from exc
         current = transform.transform.translation; vector = [target.pose.position.x-current.x, target.pose.position.y-current.y, target.pose.position.z-current.z]
@@ -409,10 +425,12 @@ class WipeCoordinator(Node):
         if self.active_motion_handle is handle: self.active_motion_handle = None
         return bool(result and result.result.error_code.val == MoveItErrorCodes.SUCCESS)
     def move_cartesian(self, pose):
+        """Compute a collision-aware linear Cartesian path and re-time it by velocity_scale."""
         if not self.cartesian.wait_for_service(timeout_sec=3.0): return False
         request = GetCartesianPath.Request(); request.header = pose.header; request.header.stamp = self.get_clock().now().to_msg(); request.start_state.is_diff = True; request.group_name = self.get_parameter('arm_group').value; request.link_name = self.get_parameter('end_effector_link').value; request.waypoints = [pose.pose]; request.max_step = float(self.get_parameter('cartesian_step_m').value); request.jump_threshold = float(self.get_parameter('cartesian_jump_threshold').value); request.avoid_collisions = True
         response = self.wait(self.cartesian.call_async(request), 8.0)
         if not response or response.error_code.val != MoveItErrorCodes.SUCCESS or response.fraction < self.get_parameter('cartesian_min_fraction').value: return False
+        # Time-scale timestamps, velocities, and accelerations (quadratic in scale).
         scale = float(self.get_parameter('velocity_scale').value)
         for point in response.solution.joint_trajectory.points:
             duration = point.time_from_start.sec + point.time_from_start.nanosec * 1e-9; slowed = duration / scale; point.time_from_start.sec = int(slowed); point.time_from_start.nanosec = int((slowed-int(slowed))*1e9); point.velocities = [value*scale for value in point.velocities]; point.accelerations = [value*scale*scale for value in point.accelerations]

@@ -5,21 +5,36 @@
   <description>Restaurant-scoped multi-object perception and calibrated grasping for an AGX arm.</description>
   <maintainer email="agilexrobotics@gmail.com">agx</maintainer>
   <license>Apache-2.0</license>
+  <!-- Build tool -->
   <buildtool_depend>ament_python</buildtool_depend>
+
+  <!-- ROS 2 core, launch, and interface utilities -->
   <exec_depend>rclpy</exec_depend><exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend><exec_depend>launch_ros</exec_depend>
+
+  <!-- Standard, geometry, sensor, and control messages/services -->
   <exec_depend>geometry_msgs</exec_depend><exec_depend>sensor_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend><exec_depend>std_srvs</exec_depend>
   <exec_depend>trajectory_msgs</exec_depend><exec_depend>control_msgs</exec_depend>
+
+  <!-- MoveIt and TF2 -->
   <exec_depend>moveit_msgs</exec_depend><exec_depend>shape_msgs</exec_depend>
   <exec_depend>tf2_ros</exec_depend><exec_depend>tf2_geometry_msgs</exec_depend>
+
+  <!-- Camera, perception, and visualization -->
   <exec_depend>cv_bridge</exec_depend><exec_depend>realsense2_camera</exec_depend>
   <exec_depend>rqt_image_view</exec_depend>
+
+  <!-- Workspace packages -->
   <exec_depend>agx_arm_ctrl</exec_depend><exec_depend>agx_arm_moveit</exec_depend>
   <exec_depend>piper_restaurant_manipulation_interfaces</exec_depend>
+
+  <!-- Python runtime libraries (reportlab is used by generate_charuco_board.py) -->
   <exec_depend>python3-yaml</exec_depend>
-  <exec_depend>launch</exec_depend><exec_depend>launch_ros</exec_depend>
   <exec_depend>python3-numpy</exec_depend><exec_depend>python3-opencv</exec_depend>
-  <test_depend>python3-pytest</test_depend>
   <exec_depend>python3-reportlab</exec_depend>
+
+  <!-- Unit tests -->
+  <test_depend>python3-pytest</test_depend>
   <export><build_type>ament_python</build_type></export>
 </package>

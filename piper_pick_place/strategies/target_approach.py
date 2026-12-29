@@ -6,6 +6,11 @@ from geometry_msgs.msg import PoseStamped
 
 
 class TargetApproachStrategy:
+    """Legacy approach-only mixin (no post-approach lift or J6 rotation).
+
+    The active package module is piper_pick_place.strategies.target_approach.
+    """
+
     def run_target_approach(self):
         """Advance once from rackgrab toward the frozen target; never grasp."""
         try:

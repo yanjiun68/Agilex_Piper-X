@@ -12,6 +12,8 @@ from charuco_common import detect, make_board, make_detector
 
 
 class CameraCapture(Node):
+    """Subscribe to color and CameraInfo topics and capture sharp, settled ChArUco frames."""
+
     def __init__(self, params, image_topic, camera_info_topic):
         super().__init__('charuco_calibration_capture')
         self.params = params
@@ -28,11 +30,13 @@ class CameraCapture(Node):
         self.create_subscription(CameraInfo, camera_info_topic, self._info, qos_profile_sensor_data)
 
     def _image(self, msg):
+        """Cache the latest Image message along with its monotonic arrival time."""
         with self.lock:
             self.image = msg
             self.received_at = time.monotonic()
 
     def _info(self, msg):
+        """Cache the latest CameraInfo intrinsics message."""
         with self.lock:
             self.camera_info = msg
 

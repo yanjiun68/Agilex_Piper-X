@@ -7,8 +7,10 @@
 # opens the gripper, then returns to MoveIt's home joint pose.
 # The goal has no fields.
 ---
-bool goal_reached
-string failed_step
-string reason
+# Result
+bool goal_reached    # True once the garment is released and arm returns home.
+string failed_step   # Workflow step label where execution failed or aborted.
+string reason        # Human-readable failure or cancellation description.
 ---
-string state
+# Feedback
+string state         # Current workflow state/step identifier.

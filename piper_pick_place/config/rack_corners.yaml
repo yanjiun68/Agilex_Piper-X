@@ -1,15 +1,20 @@
+# Parameters for rack_corners_detector (projects 4 rack rim corners to 3D + TF).
 agx_pnp_rack_corners_detector:
   ros__parameters:
+    # YOLO class label, confidence threshold, inference size, and max rate (Hz)
     rack_class: rack
     confidence: 0.20
     inference_size: 480
     detection_rate_hz: 3.0
+    # Input topics from the navigation/robot camera
     color_topic: /robot_camera/robot_camera/color/image_raw
     depth_topic: /robot_camera/robot_camera/aligned_depth_to_color/image_raw
     camera_info_topic: /robot_camera/robot_camera/color/camera_info
+    # Output frame, TF prefix (<prefix>_<corner>), and corner mode (blue_rim|bbox)
     output_frame: arm_base_link
     corner_frame_prefix: rack
     corner_source: blue_rim
+    # RGB/depth skew limit (s) and depth sampling/consistency thresholds (px / m)
     rgb_depth_max_skew_s: 0.10
     corner_depth_window_px: 12
     corner_min_valid_pixels: 6

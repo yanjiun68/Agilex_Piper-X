@@ -30,6 +30,7 @@ TCP_FRAME = 'tcp_link'
 
 
 def transform_matrix(message: TransformStamped):
+    """Convert a TransformStamped message into a 4x4 homogeneous matrix."""
     t = message.transform.translation
     q = message.transform.rotation
     x, y, z, w = q.x, q.y, q.z, q.w
@@ -45,6 +46,7 @@ def transform_matrix(message: TransformStamped):
 
 
 def quaternion_from_matrix(matrix):
+    """Convert the 3x3 rotation block of a matrix to a unit [x, y, z, w] quaternion."""
     rotation = matrix[:3, :3]
     trace = float(np.trace(rotation))
     if trace > 0.0:
@@ -71,6 +73,8 @@ def quaternion_from_matrix(matrix):
 
 
 class BoardRecorder(Node):
+    """Passive subscriber estimating the ChArUco board origin in arm_base_link."""
+
     def __init__(self, config=DEFAULT_CONFIG):
         super().__init__('agx_pnp_handeye_board_validator')
         self.params = load_settings(config)
@@ -128,6 +132,7 @@ class BoardRecorder(Node):
 
 
 def record(path, config=DEFAULT_CONFIG):
+    """Collect up to 12 board pose estimates and write the median-translation sample to JSON."""
     rclpy.init()
     node = BoardRecorder(config)
     samples = []
@@ -163,6 +168,7 @@ def record(path, config=DEFAULT_CONFIG):
 
 
 def compare(path):
+    """Compare live arm_base_link -> tcp_link translation against a recorded board JSON."""
     reference = json.loads(Path(path).read_text())
     rclpy.init()
     node = Node('agx_pnp_handeye_tcp_compare')
@@ -197,6 +203,7 @@ def compare(path):
 
 
 def main():
+    """CLI entry point supporting `record` and `compare` validation modes."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=('record', 'compare'))
     parser.add_argument('--file', default='/tmp/agx_pnp_handeye_board.json')

@@ -1,6 +1,8 @@
 # Laundry object recipe registry.
 #
 # The YOLO checkpoint (laundrynest.pt) has exactly these three perception classes.
+# Each entry maps a recipe name to a detector class via `perception_object`;
+# only entries with `perception_enabled: true` are detected and subscribed to.
 object_recipes:
   basket:
     perception_enabled: true

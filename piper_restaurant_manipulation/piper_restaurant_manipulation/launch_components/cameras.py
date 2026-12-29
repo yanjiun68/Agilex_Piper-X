@@ -27,6 +27,7 @@ def launch_selected_cameras(context):
         if not _enabled(context, f'enable_{role}_camera'):
             continue
 
+        # Validate serial format, config existence, and uniqueness to prevent two nodes grabbing one USB device.
         serial = LaunchConfiguration(f'{role}_camera_serial').perform(context).strip()
         config_path = LaunchConfiguration(f'{role}_camera_config').perform(context).strip()
         if not serial:

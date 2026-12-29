@@ -18,6 +18,7 @@ class TargetStore:
         self._minimum_stamp_ns = {name: 0 for name in object_names}
 
     def update_target(self, name, message):
+        """Store `message` only if captured strictly after the last reset for `name`."""
         stamp_ns = message.header.stamp.sec * 1_000_000_000 + message.header.stamp.nanosec
         with self._lock:
             # reset 前的旧消息不能覆盖当前观察位得到的目标。
@@ -27,10 +28,12 @@ class TargetStore:
             self.target_times[name] = self._monotonic()
 
     def update_stable(self, name, stable):
+        """Record the detector's stability flag for `name`."""
         with self._lock:
             self.stable[name] = bool(stable)
 
     def reset(self, name):
+        """Clear cached state and reject detections captured before the current clock time."""
         with self._lock:
             # 清空旧目标，并从此刻开始只接受新的相机检测。
             self._minimum_stamp_ns[name] = self._clock_now_ns()
@@ -39,6 +42,7 @@ class TargetStore:
             self.stable[name] = False
 
     def fresh_stable_target(self, name, max_age_s, planning_frame):
+        """Return a deep copy of `name`'s pose when stable, fresh by both clocks, and in frame."""
         with self._lock:
             target = copy.deepcopy(self.targets[name])
             received_at = self.target_times[name]
@@ -47,6 +51,7 @@ class TargetStore:
             return None
         stamp_ns = target.header.stamp.sec * 1_000_000_000 + target.header.stamp.nanosec
         capture_age_s = (self._clock_now_ns() - stamp_ns) / 1e9
+        # Enforce both receipt-time age (monotonic) and capture-time age (ROS clock).
         if (not math.isfinite(max_age_s) or max_age_s <= 0.0 or
                 self._monotonic() - received_at > max_age_s or
                 not 0.0 <= capture_age_s <= max_age_s):

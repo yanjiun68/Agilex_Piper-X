@@ -15,6 +15,7 @@ from trajectory_msgs.msg import JointTrajectoryPoint
 
 
 def rotate_vector_by_quaternion(vector, quaternion):
+    """Rotate a 3D vector by a unit quaternion in [x, y, z, w] order."""
     x, y, z, w = quaternion
     vx, vy, vz = vector
     tx = 2.0 * (y * vz - z * vy)
@@ -26,6 +27,7 @@ def rotate_vector_by_quaternion(vector, quaternion):
 
 
 def quaternion_multiply(left, right):
+    """Return the Hamilton product of two [x, y, z, w] quaternions."""
     x1, y1, z1, w1 = left
     x2, y2, z2, w2 = right
     return [w1*x2 + x1*w2 + y1*z2 - z1*y2,
@@ -35,6 +37,7 @@ def quaternion_multiply(left, right):
 
 
 def rotation_between_vectors(source, destination):
+    """Return the shortest-arc unit quaternion [x, y, z, w] rotating source to destination."""
     a = [float(value) for value in source]
     b = [float(value) for value in destination]
     a_norm = math.sqrt(sum(value * value for value in a))
@@ -60,6 +63,8 @@ def rotation_between_vectors(source, destination):
 
 
 class MotionMixin:
+    """Reusable MoveIt, Cartesian path, TF lookup, and gripper primitives."""
+
     def camera_right_offset_target(self, name, target):
         """Return a target shifted along RGB image-right (camera optical +X)."""
         offset = float(self.recipes[name].get('camera_right_offset_m', 0.0))
@@ -83,6 +88,7 @@ class MotionMixin:
 
 
     def current_tcp_transform(self, context):
+        """Look up planning_frame -> end_effector_link from the TF buffer."""
         try:
             return self.tf_buffer.lookup_transform(
                 self.get_parameter('planning_frame').value,
@@ -93,6 +99,7 @@ class MotionMixin:
 
 
     def preapproach_pose(self, transform, target_xyz, direction, path):
+        """Build a standoff pose backed off along direction with tool_axis_tcp aligned."""
         clearance = float(path['preapproach_clearance_m'])
         pose = PoseStamped()
         pose.header.frame_id = self.get_parameter('planning_frame').value
@@ -115,6 +122,7 @@ class MotionMixin:
 
 
     def approach_standoff_pose(self, transform, target_xyz, direction, standoff_m):
+        """Build a standoff pose along direction while preserving current TCP orientation."""
         pose = PoseStamped()
         pose.header.frame_id = self.get_parameter('planning_frame').value
         pose.header.stamp = self.get_clock().now().to_msg()
@@ -156,6 +164,7 @@ class MotionMixin:
 
 
     def wait_future(self, future, timeout):
+        """Poll a ROS future until done, timed out, or cancelled."""
         deadline = time.monotonic() + timeout
         while rclpy.ok() and not future.done() and time.monotonic() < deadline:
             if self.cancelled:
@@ -165,6 +174,7 @@ class MotionMixin:
 
 
     def command_gripper(self, width):
+        """Send a single-point FollowJointTrajectory goal (opening in metres) to the gripper."""
         self.ensure_not_cancelled()
         if not self.gripper_client.wait_for_server(timeout_sec=3.0):
             return False
@@ -221,6 +231,7 @@ class MotionMixin:
 
 
     def base_move_goal(self):
+        """Create a MoveGroup goal populated with configured planning and scaling limits."""
         goal = MoveGroup.Goal()
         request = goal.request
         request.group_name = self.get_parameter('arm_group').value
@@ -240,6 +251,7 @@ class MotionMixin:
                   fixed_positions=None, fixed_joint_indices=(),
                   fixed_joint_tolerance=0.001, bounded_positions=None,
                   bounded_joint_indices=(), bounded_joint_tolerance=0.001):
+        """Plan and execute a TCP pose goal with optional fixed or bounded joints."""
         self.ensure_not_cancelled()
         goal = self.base_move_goal()
         constraints = Constraints()
@@ -417,6 +429,7 @@ class MotionMixin:
 
 
     def move_pose_with_retries(self, pose, label):
+        """Retry move_pose with progressively relaxed orientation and roll tolerances."""
         attempts = (
             (0.10, 0.10),
             (0.15, 0.20),
@@ -433,6 +446,7 @@ class MotionMixin:
 
 
     def move_joints(self, positions, constraint_name):
+        """Plan and execute an unconstrained 6-joint target in radians."""
         self.ensure_not_cancelled()
         if len(positions) != 6:
             return False
@@ -527,6 +541,7 @@ class MotionMixin:
 
 
     def execute_move_group(self, goal):
+        """Send a MoveGroup goal and wait for completion (cancelling views on abort)."""
         if not self.move_client.wait_for_server(timeout_sec=3.0):
             return False
         handle = self.wait_future(self.move_client.send_goal_async(goal), 5.0)
@@ -562,6 +577,7 @@ class MotionMixin:
 
     def move_cartesian(self, destination, fixed_positions=None,
                        fixed_joint_indices=(), fixed_joint_tolerance=0.001):
+        """Compute, validate, time-scale, and execute a collision-aware Cartesian path."""
         self.ensure_not_cancelled()
         if not self.cartesian_client.wait_for_service(timeout_sec=3.0):
             return False
@@ -603,6 +619,8 @@ class MotionMixin:
         scale = float(self.get_parameter('velocity_scale').value)
         if not 0.0 < scale <= 1.0:
             return False
+        # Retime MoveIt's Cartesian solution uniformly by velocity_scale
+        # (time / scale, velocity * scale, acceleration * scale^2).
         for point in trajectory.joint_trajectory.points:
             seconds = point.time_from_start.sec + point.time_from_start.nanosec * 1e-9
             slowed = seconds / scale
@@ -683,6 +701,7 @@ class MotionMixin:
 
 
     def current_arm_positions(self, label):
+        """Return the latest 6 arm joint angles [J1..J6] in radians or raise."""
         with self.data_lock:
             positions = [self.joints.get(f'joint{i}') for i in range(1, 7)]
         if any(value is None for value in positions):

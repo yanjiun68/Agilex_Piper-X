@@ -30,6 +30,7 @@ TCP_FRAME = 'tcp_link'
 
 
 def transform_matrix(message: TransformStamped):
+    """Convert a TransformStamped message into a 4x4 homogeneous transform matrix."""
     t = message.transform.translation
     q = message.transform.rotation
     x, y, z, w = q.x, q.y, q.z, q.w
@@ -45,6 +46,7 @@ def transform_matrix(message: TransformStamped):
 
 
 def quaternion_from_matrix(matrix):
+    """Convert the 3x3 rotation block of a transform matrix to [x, y, z, w] quaternion."""
     rotation = matrix[:3, :3]
     trace = float(np.trace(rotation))
     if trace > 0.0:
@@ -71,6 +73,8 @@ def quaternion_from_matrix(matrix):
 
 
 class BoardRecorder(Node):
+    """Read-only node that detects a ChArUco board and transforms its origin into base frame."""
+
     def __init__(self, config=DEFAULT_CONFIG):
         super().__init__('agx_restaurant_handeye_board_validator')
         self.params = load_settings(config)
@@ -100,6 +104,7 @@ class BoardRecorder(Node):
         self.image_header = message.header
 
     def estimate_board(self):
+        """Return (base_from_board, corner_count) for the latest unseen camera frame."""
         if self.image is None or self.camera_matrix is None or self.image_header is None:
             return None
         stamp = (self.image_header.stamp.sec, self.image_header.stamp.nanosec)
@@ -128,6 +133,7 @@ class BoardRecorder(Node):
 
 
 def record(path, config=DEFAULT_CONFIG):
+    """Collect up to 12 board estimates and save the median-translation pose to JSON."""
     rclpy.init()
     node = BoardRecorder(config)
     samples = []
@@ -163,6 +169,7 @@ def record(path, config=DEFAULT_CONFIG):
 
 
 def compare(path):
+    """Compare the current tcp_link position against a previously recorded board corner JSON."""
     reference = json.loads(Path(path).read_text())
     rclpy.init()
     node = Node('agx_restaurant_handeye_tcp_compare')

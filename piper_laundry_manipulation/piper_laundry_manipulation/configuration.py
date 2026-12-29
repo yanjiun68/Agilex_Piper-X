@@ -21,6 +21,7 @@ class UniqueKeyLoader(yaml.SafeLoader):
 
 
 def config_path(filename, override=''):
+    """Return the resolved override path, or the packaged config/<filename> path."""
     if override:
         return str(Path(override).expanduser().resolve())
     from ament_index_python.packages import get_package_share_directory
@@ -28,6 +29,7 @@ def config_path(filename, override=''):
 
 
 def load_mapping(path, key):
+    """Load a YAML file with duplicate-key rejection and return its top-level `key` dict."""
     with open(path, encoding='utf-8') as stream:
         data = yaml.load(stream, Loader=UniqueKeyLoader)
     if not isinstance(data, dict) or not isinstance(data.get(key), dict):
@@ -36,6 +38,7 @@ def load_mapping(path, key):
 
 
 def load_pick_parameters(path):
+    """Extract the `ros__parameters` dict for agx_laundry_grab_coordinator."""
     node = load_mapping(path, 'agx_laundry_grab_coordinator')
     parameters = node.get('ros__parameters')
     if not isinstance(parameters, dict):
@@ -44,6 +47,7 @@ def load_pick_parameters(path):
 
 
 def load_recipes(path):
+    """Load and validate object_recipes entries (lowercase names, bool flags)."""
     recipes = load_mapping(path, 'object_recipes')
     if not recipes:
         raise ValueError('object_recipes cannot be empty')
@@ -61,6 +65,7 @@ def load_recipes(path):
 
 
 def finite_vector(values, length, label):
+    """Validate that `values` is a sequence of `length` finite floats."""
     if not isinstance(values, (list, tuple)) or len(values) != length:
         raise ValueError(f'{label} must contain {length} values')
     result = [float(value) for value in values]
@@ -70,6 +75,7 @@ def finite_vector(values, length, label):
 
 
 def observation_pose(observations, name):
+    """Return the 6-joint radian vector for an enabled and calibrated observation pose."""
     profile = observations.get(name, {})
     if not isinstance(profile, dict):
         raise ValueError(f'observation {name!r} must be a mapping')
@@ -79,6 +85,7 @@ def observation_pose(observations, name):
 
 
 def perception_classes(recipes):
+    """Return deduplicated perception_object names for enabled recipes, preserving order."""
     return list(dict.fromkeys(recipe.get('perception_object', name)
                              for name, recipe in recipes.items()
                              if recipe['perception_enabled']))

@@ -6,7 +6,10 @@
   <maintainer email="agilexrobotics@gmail.com">agx</maintainer>
   <license>Apache-2.0</license>
 
+  <!-- Build tool -->
   <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- Workspace packages composed by the unified bringup launch -->
   <exec_depend>agx_arm_ctrl</exec_depend>
   <exec_depend>agx_point_seat</exec_depend>
 

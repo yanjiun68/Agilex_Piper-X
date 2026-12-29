@@ -12,6 +12,7 @@ from charuco_common import detect, make_board, make_detector
 
 
 class CameraCapture(Node):
+    """ROS 2 subscriber node that caches frames and waits for sharp ChArUco detections."""
     def __init__(self, params, image_topic, camera_info_topic):
         super().__init__('charuco_calibration_capture')
         self.params = params
@@ -38,6 +39,7 @@ class CameraCapture(Node):
 
     def capture(self, timeout=10.0):
         """Wait for a new frame after the configured settling interval."""
+        # Enforce both a settling delay from now and minimum spacing since the last accepted capture.
         ready_at = max(time.monotonic() + float(self.params['settling_time_sec']),
                        self.last_capture_at + float(self.params['capture_interval_sec']))
         deadline = ready_at + timeout

@@ -1,9 +1,12 @@
 # Navigation RealSense settings.  Its serial number and its fixed mounting TF
 # are supplied by the integrated robot, not guessed by this package.
+# Enabled streams (IMU disabled to reduce USB bandwidth).
 enable_color: true
 enable_depth: true
 enable_gyro: false
 enable_accel: false
+# Align depth frames onto the RGB pixel grid.
 align_depth.enable: true
+# Stream profiles formatted as WIDTHxHEIGHTxFPS.
 rgb_camera.color_profile: 1280x720x30
 depth_module.depth_profile: 640x480x30

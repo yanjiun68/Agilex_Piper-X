@@ -4,6 +4,7 @@ import math
 
 
 def _joint_positions(node, parameter):
+    """Read a six-element finite joint vector (radians) from a ROS parameter."""
     try:
         values = tuple(float(value) for value in node.get_parameter(parameter).value)
     except (TypeError, ValueError) as exc:
@@ -14,6 +15,7 @@ def _joint_positions(node, parameter):
 
 
 def _number(node, parameter, lower, upper):
+    """Read a finite float ROS parameter validated against [lower, upper]."""
     try:
         value = float(node.get_parameter(parameter).value)
     except (TypeError, ValueError) as exc:
@@ -25,6 +27,8 @@ def _number(node, parameter, lower, upper):
 
 @dataclass(frozen=True)
 class PickBasketConfig:
+    """Validated parameters for PickBasketWorkflow."""
+
     observation_joints: tuple[float, ...]
     target_timeout_s: float
     preapproach_m: float
@@ -32,6 +36,7 @@ class PickBasketConfig:
 
     @classmethod
     def from_node(cls, node):
+        """Build and validate config from coordinator ROS parameters."""
         return cls(
             _joint_positions(node, 'pick_basket_joint_positions'),
             _number(node, 'pick_basket_target_timeout_s', 0.1, 60.0),
@@ -42,6 +47,8 @@ class PickBasketConfig:
 
 @dataclass(frozen=True)
 class PickWasherConfig:
+    """Validated parameters for PickWasherWorkflow."""
+
     observation_joints: tuple[float, ...]
     target_timeout_s: float
     approach_m: float
@@ -49,6 +56,7 @@ class PickWasherConfig:
 
     @classmethod
     def from_node(cls, node):
+        """Build and validate config, ensuring preapproach sits closer than approach."""
         config = cls(
             _joint_positions(node, 'pick_washer_joint_positions'),
             _number(node, 'pick_washer_target_timeout_s', 0.1, 60.0),
@@ -63,6 +71,8 @@ class PickWasherConfig:
 
 @dataclass(frozen=True)
 class PlaceConfig:
+    """Fixed pre-release and release joint poses (radians) for PlaceWorkflow."""
+
     pre_release_joints: tuple[float, ...] = (
         0.0, 1.0611601852125525, -1.3973804123167402,
         0.0, 0.3347541505325124, 0.0,

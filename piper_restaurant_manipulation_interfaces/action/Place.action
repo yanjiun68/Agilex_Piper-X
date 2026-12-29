@@ -1,8 +1,11 @@
-# Place the currently locked object. This action deliberately has no Pick
-# ordering requirement; it reports an error if no configured place pose exists.
+# Goal: empty. Place the currently locked or selected object. This action
+# deliberately has no Pick ordering requirement; it reports an error if no
+# configured place pose exists.
 ---
-bool goal_reached
-string failed_step
-string reason
+# Result
+bool goal_reached      # True when the place sequence completed and returned home.
+string failed_step     # Last coordinator state label recorded before failure.
+string reason          # Human-readable failure or cancellation detail.
 ---
-string state
+# Feedback
+string state           # Current coordinator state label.

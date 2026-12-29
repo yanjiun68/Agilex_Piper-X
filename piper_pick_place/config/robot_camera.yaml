@@ -5,5 +5,6 @@ enable_depth: true
 enable_gyro: false
 enable_accel: false
 align_depth.enable: true
+# Stream profiles (WxHxFPS); depth is aligned to the color frame by RealSense.
 rgb_camera.color_profile: 1280x720x30
 depth_module.depth_profile: 640x480x30

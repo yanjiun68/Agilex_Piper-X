@@ -63,6 +63,7 @@ def make_board(params):
 
 
 def make_detector(board, params):
+    """Create an OpenCV CharucoDetector with optional sub-pixel corner refinement."""
     if not hasattr(cv2.aruco, 'CharucoDetector'):
         raise RuntimeError('OpenCV with cv2.aruco.CharucoDetector is required (OpenCV 4.7 or newer)')
     detector_params = cv2.aruco.DetectorParameters()
@@ -77,6 +78,7 @@ def detect(frame, detector, params):
     if frame is None or frame.shape[:2] != (int(params['image_height']), int(params['image_width'])):
         raise ValueError('Image resolution does not match calibration settings')
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame.ndim == 3 else frame
+    # Low Laplacian variance indicates motion blur or defocus.
     variance = float(cv2.Laplacian(gray, cv2.CV_64F).var())
     if params['reject_blurred_images'] and variance < float(params['blur_variance_threshold']):
         raise ValueError(f'Image rejected as blurred (Laplacian variance {variance:.1f})')

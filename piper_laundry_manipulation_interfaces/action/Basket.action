@@ -1,8 +1,10 @@
 # Reserve an API for picking up the laundry basket itself. This goal is
 # intentionally empty until the grasp policy and load limits are specified.
 ---
-bool goal_reached
-string failed_step
-string reason
+# Result
+bool goal_reached    # True once the basket workflow completes its target state.
+string failed_step   # Workflow step label where execution failed or aborted.
+string reason        # Human-readable failure or cancellation description.
 ---
-string state
+# Feedback
+string state         # Current workflow state/step identifier.

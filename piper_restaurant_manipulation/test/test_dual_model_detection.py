@@ -14,6 +14,7 @@ def box(class_id, score, coords=(10, 10, 50, 50)):
 
 
 def test_two_models_keep_local_class_ids_and_best_valid_detection():
+    # Verify merged detections honor each checkpoint's own class map, area limits, and max confidence.
     class Host:
         detect_objects = Detector.detect_objects
         best_detections = Detector.best_detections
@@ -49,6 +50,7 @@ def test_two_models_keep_local_class_ids_and_best_valid_detection():
 
 
 def test_selected_food_target_runs_only_its_food_model():
+    # Verify selecting a target skips checkpoints that do not contain that class.
     class Host:
         detect_objects = Detector.detect_objects
         best_detections = Detector.best_detections
@@ -76,6 +78,7 @@ def test_selected_food_target_runs_only_its_food_model():
 
 
 def test_step2_passes_both_model_overrides():
+    # Verify Step 2 forwards both model_path and food_model_path launch arguments to the detector.
     context, nodes = launch_nodes('step2_perception.launch.py', {
         'model_path': '/tmp/service.pt', 'food_model_path': '/tmp/food.pt'})
     parameters = evaluate_parameters(context, nodes[0]._Node__parameters)[-1]
@@ -84,6 +87,7 @@ def test_step2_passes_both_model_overrides():
 
 
 def test_brief_detection_dropout_keeps_an_acquired_target_stable():
+    # Verify stability persists through brief misses and clears once detection_timeout_frames is hit.
     class History(list):
         maxlen = 8
 

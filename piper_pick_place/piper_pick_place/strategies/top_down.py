@@ -8,7 +8,10 @@ from piper_pick_place.motion import quaternion_multiply, rotate_vector_by_quater
 
 
 class TopDownStrategy:
+    """Vertical top-down grasp mixin supporting rim targets, axis yaw, and contact checks."""
+
     def run_top_down_grasp(self):
+        """Execute the calibrated vertical top-down grasp sequence for self.locked_object."""
         # 通用顶抓：在目标正上方停住，再垂直下探、夹紧并抬升。
         try:
             name = self.locked_object

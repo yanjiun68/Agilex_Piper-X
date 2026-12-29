@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""ROS 2 node for YOLO-based chair/seat detection and 3D pose stabilization."""
 from collections import deque
 import math
 
@@ -86,6 +87,7 @@ class ObjectPoseNode(Node):
     def on_color_input(self, msg): self.latest_color = msg
 
     def on_perception_mode(self, msg):
+        """Enable or disable inference when /agx_hric/perception_mode changes."""
         enabled = msg.data == 'chair'
         if enabled == self.detection_enabled:
             return
@@ -96,6 +98,7 @@ class ObjectPoseNode(Node):
         self.publish_stable(False)
 
     def on_target_selection(self, msg):
+        """Reset tracking state on a newer chair selection event."""
         selection_time = rclpy.time.Time.from_msg(msg.stamp)
         if (msg.target_kind != 'chair' or
                 (self.last_selection_time is not None and
@@ -108,6 +111,7 @@ class ObjectPoseNode(Node):
         self.publish_stable(False)
 
     def process_latest_color(self):
+        """Timer callback that runs inference at most once per unique color frame."""
         if not self.detection_enabled:
             return
         msg = self.latest_color
@@ -120,23 +124,28 @@ class ObjectPoseNode(Node):
         self.on_color(msg)
 
     def publish_stable(self, stable):
+        """Publish target stability flag."""
         self.stable_pub.publish(Bool(data=stable))
 
     def reset_camera_lock(self):
+        """Clear camera-frame lock history and frozen point, then publish unlocked status."""
         self.camera_history.clear()
         self.target_locked = False
         self.locked_camera_point = None
         self.locked_pub.publish(Bool(data=False))
 
     def publish_debug(self, image, header):
+        """Publish annotated BGR debug image when enabled by parameter."""
         if self.get_parameter('publish_debug_image').value:
             debug = self.bridge.cv2_to_imgmsg(image, 'bgr8')
             debug.header = header
             self.debug_pub.publish(debug)
 
     def on_color(self, msg):
+        """Detect chairs, back-project aligned depth, lock best candidate, and publish pose."""
         if self.info is None or self.depth is None:
             self.publish_stable(False); return
+        # Reject mismatched color/depth pairs whose stamps drift beyond 150 ms.
         age = abs((rclpy.time.Time.from_msg(msg.header.stamp) -
                    rclpy.time.Time.from_msg(self.depth.header.stamp)).nanoseconds) / 1e9
         if age > 0.15:
@@ -169,6 +178,7 @@ class ObjectPoseNode(Node):
                         self.get_parameter('min_bbox_area_ratio').value):
                     candidates.append((score, coords, name))
         if not candidates and self.last_valid_detection is not None:
+            # Brief dropout hold so transient misses do not reset the lock window.
             held_score, held_box, held_name, held_time = self.last_valid_detection
             if (self.get_clock().now().nanoseconds - held_time) / 1e9 <= float(
                     self.get_parameter('detection_timeout_s').value):
@@ -191,6 +201,7 @@ class ObjectPoseNode(Node):
             self.publish_stable(False)
             return
         radius = int(self.get_parameter('depth_window_px').value)
+        # RealSense uint16 depth images are in millimetres; float images are in metres.
         scale = 0.001 if depth.dtype == np.uint16 else 1.0
         min_depth = float(self.get_parameter('min_depth_m').value)
         max_depth = float(self.get_parameter('max_depth_m').value)
@@ -238,6 +249,7 @@ class ObjectPoseNode(Node):
             score, xyxy.copy(), name, self.get_clock().now().nanoseconds)
         thickness = int(self.get_parameter('box_thickness').value)
         k = self.info.k
+        # Pinhole back-projection from pixel (u, v) and median depth z into optical frame.
         cam = PoseStamped(); cam.header = msg.header
         cam.pose.position.x = (u - k[2]) * z / k[0]
         cam.pose.position.y = (v - k[5]) * z / k[4]
@@ -259,6 +271,7 @@ class ObjectPoseNode(Node):
             spread <= float(self.get_parameter('stable_position_tolerance_m').value)
         )
         if lock_now and not self.target_locked:
+            # Freeze the camera-frame point once locked so subsequent TF updates stay anchored.
             self.target_locked = True
             self.locked_camera_point = points.mean(0)
         selection_complete = elapsed >= lock_duration
@@ -349,6 +362,7 @@ class ObjectPoseNode(Node):
 
 
 def main(args=None):
+    """Spin the chair/seat perception node."""
     rclpy.init(args=args)
     node = ObjectPoseNode()
     try:

@@ -5,18 +5,24 @@
   <description>RealSense towel detection, grasping, and table wiping for an AGX arm.</description>
   <maintainer email="agilexrobotics@gmail.com">agx</maintainer>
   <license>Apache-2.0</license>
+  <!-- Build tool -->
   <buildtool_depend>ament_python</buildtool_depend>
+  <!-- ROS 2 Python core -->
   <exec_depend>rclpy</exec_depend><exec_depend>ament_index_python</exec_depend>
+  <!-- Standard, motion, and MoveIt messages -->
   <exec_depend>geometry_msgs</exec_depend><exec_depend>sensor_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>trajectory_msgs</exec_depend><exec_depend>control_msgs</exec_depend>
   <exec_depend>moveit_msgs</exec_depend><exec_depend>shape_msgs</exec_depend>
+  <!-- TF transforms and perception/camera stack -->
   <exec_depend>tf2_ros</exec_depend><exec_depend>tf2_geometry_msgs</exec_depend>
   <exec_depend>cv_bridge</exec_depend><exec_depend>realsense2_camera</exec_depend>
   <exec_depend>rqt_image_view</exec_depend>
+  <!-- Workspace AGX arm and task interface packages -->
   <exec_depend>agx_arm_ctrl</exec_depend><exec_depend>agx_arm_moveit</exec_depend>
   <exec_depend>agx_arm_msgs</exec_depend>
   <exec_depend>piper_serve_interfaces</exec_depend>
+  <!-- Python libraries for config, vision, and printable ChArUco PDF generation -->
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-opencv</exec_depend>

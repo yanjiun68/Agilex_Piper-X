@@ -7,7 +7,10 @@ from geometry_msgs.msg import PoseStamped
 
 
 class SideGraspStrategy:
+    """Side-approach grasp mixin with J1 aiming, preapproach, Cartesian advance, and return."""
+
     def run_side_grasp(self):
+        """Execute the calibrated side-grasp sequence for self.locked_object."""
         # 通用侧抓流程：先到每种物体录制好的预抓取姿态，再按相机量到的目标位置微调并夹取。
         try:
             name = self.locked_object

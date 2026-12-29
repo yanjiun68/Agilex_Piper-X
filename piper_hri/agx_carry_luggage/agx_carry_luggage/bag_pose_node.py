@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""ROS 2 node for YOLO-based bag-handle detection and 3D pose stabilization."""
 from collections import deque
 import math
 
@@ -93,6 +94,7 @@ class BagPoseNode(Node):
     def on_color_input(self, msg): self.latest_color = msg
 
     def on_perception_mode(self, msg):
+        """Enable or disable inference when /agx_hric/perception_mode changes."""
         enabled = msg.data == 'bag_handler'
         if enabled == self.detection_enabled:
             return
@@ -104,6 +106,7 @@ class BagPoseNode(Node):
                            'BAG_HANDLER_DETECTION_DISABLED')
 
     def on_target_selection(self, msg):
+        """Reset tracking state on a newer bag_handle selection event."""
         selection_time = rclpy.time.Time.from_msg(msg.stamp)
         if (msg.target_kind != 'bag_handle' or
                 (self.last_selection_time is not None and
@@ -116,6 +119,7 @@ class BagPoseNode(Node):
         self.publish_state(False, 'BAG_HANDLER_SELECTION_RESET')
 
     def process_latest_color(self):
+        """Timer callback that runs inference at most once per unique color frame."""
         if not self.detection_enabled:
             return
         msg = self.latest_color
@@ -128,22 +132,27 @@ class BagPoseNode(Node):
         self.on_color(msg)
 
     def publish_state(self, stable, text):
+        """Publish target stability flag and perception status string."""
         self.stable_pub.publish(Bool(data=stable)); self.status_pub.publish(String(data=text))
 
     def reset_camera_lock(self):
+        """Clear camera-frame lock history and publish unlocked status."""
         self.camera_history.clear()
         self.target_locked = False
         self.locked_pub.publish(Bool(data=False))
 
     def publish_debug(self, image, header):
+        """Publish annotated BGR debug image when enabled by parameter."""
         if self.get_parameter('publish_debug_image').value:
             debug = self.bridge.cv2_to_imgmsg(image, 'bgr8')
             debug.header = header
             self.debug_pub.publish(debug)
 
     def on_color(self, msg):
+        """Detect bag handle, back-project aligned depth, lock, check workspace, and publish."""
         if self.info is None or self.depth is None:
             self.publish_state(False, 'WAIT_CAMERA_INFO_OR_DEPTH'); return
+        # Reject mismatched color/depth pairs whose stamps drift beyond 150 ms.
         age = abs((rclpy.time.Time.from_msg(msg.header.stamp) -
                    rclpy.time.Time.from_msg(self.depth.header.stamp)).nanoseconds) / 1e9
         if age > 0.15:
@@ -173,6 +182,7 @@ class BagPoseNode(Node):
                         self.get_parameter('min_bbox_area_ratio').value):
                     candidates.append((float(box.conf[0]), coords, name))
         if not candidates and self.last_valid_detection is not None:
+            # Brief dropout hold so transient misses do not reset the lock window.
             held_score, held_box, held_name, held_time = self.last_valid_detection
             if (self.get_clock().now().nanoseconds - held_time) / 1e9 <= float(
                     self.get_parameter('detection_timeout_s').value):
@@ -186,6 +196,7 @@ class BagPoseNode(Node):
             self.publish_state(False, 'WAIT_OBJECT')
             return
         radius = int(self.get_parameter('depth_window_px').value)
+        # RealSense uint16 depth images are in millimetres; float images are in metres.
         scale = 0.001 if depth.dtype == np.uint16 else 1.0
         min_depth = float(self.get_parameter('min_depth_m').value)
         max_depth = float(self.get_parameter('max_depth_m').value)
@@ -234,6 +245,7 @@ class BagPoseNode(Node):
         thickness = int(self.get_parameter('box_thickness').value)
         cv2.circle(image, (u, v), max(4, thickness + 1), (255, 0, 255), -1)
         k = self.info.k
+        # Pinhole back-projection from pixel (u, v) and median depth z into optical frame.
         cam = PoseStamped(); cam.header = msg.header
         cam.pose.position.x = (u - k[2]) * z / k[0]
         cam.pose.position.y = (v - k[5]) * z / k[4]
@@ -256,6 +268,7 @@ class BagPoseNode(Node):
         )
         self.locked_pub.publish(Bool(data=self.target_locked))
         if self.target_locked:
+            # Use the mean camera-frame position while locked to suppress depth jitter.
             locked_point = points.mean(0)
             cam.pose.position.x, cam.pose.position.y, cam.pose.position.z = map(
                 float, locked_point)
@@ -332,6 +345,7 @@ class BagPoseNode(Node):
 
 
 def main(args=None):
+    """Spin the bag-handle perception node."""
     rclpy.init(args=args)
     try: rclpy.spin(BagPoseNode())
     finally:

@@ -15,6 +15,7 @@ class FruitAimStrategy:
     """
 
     def fruit_aim_start_errors(self, name):
+        """Validate fruit recipe alignment, commissioning mode, distance, and TCP parameters."""
         recipe = self.recipes[name]
         alignment = recipe.get('alignment', {})
         gripper = recipe.get('gripper', {})
@@ -114,6 +115,7 @@ class FruitAimStrategy:
 
     @staticmethod
     def fruit_visual_alignment_errors(alignment):
+        """Validate visual-servo gains, step bounds, tolerances, and iteration limits."""
         errors = []
         for key in ('pixel_tolerance_px', 'max_joint1_step_rad',
                     'min_joint23_step_rad', 'max_joint23_step_rad',
@@ -206,6 +208,7 @@ class FruitAimStrategy:
 
     @staticmethod
     def tcp_alignment_error(transform, target_xyz, axis_tcp, expected_standoff_m):
+        """Return (lateral_m, axial_error_m, axis_angle_rad) relative to the target."""
         q = [float(transform.transform.rotation.x), float(transform.transform.rotation.y),
              float(transform.transform.rotation.z), float(transform.transform.rotation.w)]
         q_norm = math.sqrt(sum(value * value for value in q))
@@ -289,6 +292,7 @@ class FruitAimStrategy:
 
     @staticmethod
     def bounded_joint23_step(value, minimum, maximum):
+        """Clamp a non-zero J2/J3 correction magnitude into [minimum, maximum]."""
         if abs(value) < 1e-9:
             return 0.0
         return math.copysign(max(minimum, min(maximum, abs(value))), value)
@@ -358,6 +362,7 @@ class FruitAimStrategy:
         raise RuntimeError('fruit red point did not centre before max_iterations')
 
     def run_fruit_aim(self):
+        """Execute visual alignment, target re-lock, TCP aiming, optional final approach, and grasp."""
         completion_observation = None
         # 完整水果流程：视觉居中 -> 等待相机移动后的新稳定目标 -> 校验 TCP 对准 -> 接近/夹取。
         try:

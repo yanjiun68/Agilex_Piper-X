@@ -16,6 +16,7 @@ def start_components(context):
     share = get_package_share_directory('piper_laundry_manipulation')
     pick_path = LaunchConfiguration('laundry_pick_config').perform(context)
     pick = load_pick_parameters(pick_path)
+    # Precedence: explicit launch arg > laundry_pick.yaml > packaged default (for observation).
     recipes = (LaunchConfiguration('grasp_recipes_path').perform(context) or
                pick.get('grasp_recipes_path', ''))
     observation = (
@@ -23,6 +24,7 @@ def start_components(context):
         pick.get('observation_config_path', '') or
         os.path.join(share, 'config', 'laundry_observation.yaml'))
 
+    # Compose robot, perception, and task components with isolated launch argument scopes.
     robot_actions = compose_component(robot.generate_launch_description, {
         'observation_config_path': observation,
         'auto_can': LaunchConfiguration('auto_can'),
@@ -45,6 +47,7 @@ def start_components(context):
         'laundry_pick_config': pick_path, 'grasp_recipes_path': recipes,
         'observation_config_path': observation,
     })
+    # Defer task startup until start_view finishes waiting for the camera and optional view move.
     return [
         robot_actions, perception_actions,
         *start_view(context, task=task_actions, observation=observation,

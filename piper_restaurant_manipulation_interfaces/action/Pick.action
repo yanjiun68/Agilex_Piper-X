@@ -1,8 +1,10 @@
-# The object is selected from the terminal before this action is called.
+# Goal: empty. The object is selected from the terminal before this action is called.
 # The coordinator uses the stable target pose locked for that selection.
 ---
-bool goal_reached
-string failed_step
-string reason
+# Result
+bool goal_reached      # True when the pick sequence reached HOLDING or ALIGNED.
+string failed_step     # Last coordinator state label recorded before failure.
+string reason          # Human-readable failure or cancellation detail.
 ---
-string state
+# Feedback
+string state           # Current coordinator state label.

@@ -30,6 +30,7 @@ def is_duplicate(corners, ids, previous):
 
 def main(default_image_topic='/arm_camera/arm_camera/color/image_raw',
          default_camera_info_topic='/arm_camera/arm_camera/color/camera_info'):
+    """Interactively capture distinct board views, calibrate intrinsics, and save YAML."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     parser.add_argument('--image-topic', default=default_image_topic)
@@ -68,6 +69,7 @@ def main(default_image_topic='/arm_camera/arm_camera/color/image_raw',
             object_points, image_points, size, None, None)
         if not np.isfinite(rms) or not np.all(np.isfinite(matrix)) or not np.all(np.isfinite(distortion)):
             raise RuntimeError('Camera calibration returned non-finite values')
+        # Compute per-view reprojection RMS (px) to flag outlier captures in output YAML.
         per_view = []
         for obj, img, rotation, translation in zip(object_points, image_points, rotations, translations):
             projected, _ = cv2.projectPoints(obj, rotation, translation, matrix, distortion)

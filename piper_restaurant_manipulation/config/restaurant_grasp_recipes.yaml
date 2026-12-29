@@ -3,7 +3,9 @@
 # Prepare separately requires an enabled + calibrated observation profile.
 # Motion values below are authoritative. New objects stay disabled until measured.
 # advance_distance_m = travel from preapproach; final_standoff_m = distance to target.
+# Joint arrays are ordered [joint1..joint6] in radians; gripper widths and offsets are in metres.
 object_recipes:
+  # --- Elevated/service objects observed from watch_front ---
   milk:
     perception_enabled: true
     observation: watch_front
@@ -82,6 +84,7 @@ object_recipes:
       orientation_tolerance_rad: 0.10
       tool_roll_tolerance_rad: 0.10
 
+  # --- Placeholder / uncalibrated object recipes ---
   tray:
     perception_enabled: true
     observation: watch_front
@@ -110,6 +113,7 @@ object_recipes:
       orientation_tolerance_rad: 0.10
       tool_roll_tolerance_rad: 0.10
 
+  # --- Tabletop fruit and packaged food observed from watch_table ---
   apple:
     enabled: true
     calibrated: true
@@ -304,6 +308,7 @@ object_recipes:
       fixed_joint_tolerance_rad: 0.01
       joint1_limits_rad: [-2.6179938, 2.6179938]
 
+  # --- Tabletop/shelf sauce and snack recipes observed from watch_front ---
   mustard_sauce:
     enabled: true
     calibrated: true
@@ -407,6 +412,7 @@ object_recipes:
       orientation_tolerance_rad: 0.10
       tool_roll_tolerance_rad: 0.10
 
+  # --- Packaged seafood tin observed from watch_table ---
   sardin:
     enabled: true
     calibrated: true

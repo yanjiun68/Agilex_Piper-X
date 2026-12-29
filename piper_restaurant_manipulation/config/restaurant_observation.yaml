@@ -1,6 +1,8 @@
 # Canonical startup/return watch and optional table observation.
 # Measure watch_table before enabling; no inferred joint angles.
+# joint_positions are ordered [joint1..joint6] in radians.
 observation_poses:
+  # Default front-facing pose used at startup, for shelf/bottle objects, and for failure recovery.
   watch_front:
     enabled: true
     calibrated: true
@@ -11,6 +13,7 @@ observation_poses:
     - 0.0
     - 0.5812819073767115
     - 0.0
+  # Downward-tilted pose for tabletop fruit and sardin recipes.
   watch_table:
     enabled: true
     calibrated: true

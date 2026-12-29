@@ -1,5 +1,7 @@
 # Canonical startup/return watch and optional table observation.
 # Measure watch_table before enabling; no inferred joint angles.
+# Each pose requires both enabled=true and calibrated=true before use.
+# joint_positions lists [joint1..joint6] in radians.
 observation_poses:
   watch_front:
     enabled: true

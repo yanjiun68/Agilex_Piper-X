@@ -23,6 +23,7 @@ def setup_can(context):
         raise RuntimeError(f'Invalid CAN bitrate: {bitrate!r}')
 
     def details():
+        """Query iproute2 link details for the target CAN interface."""
         result = subprocess.run(
             ['ip', '-details', 'link', 'show', interface],
             text=True, capture_output=True)
@@ -31,6 +32,7 @@ def setup_can(context):
                 f'CAN interface {interface} was not found. Connect the gs_usb adapter first.')
         return result.stdout
 
+    # Skip reconfiguration when the interface is already UP at the requested bitrate.
     current = details()
     is_up = 'state UP' in current
     match = re.search(r'\bbitrate\s+(\d+)\b', current)
@@ -42,6 +44,7 @@ def setup_can(context):
     print(
         f'[CAN] Configuring {interface}: up={is_up}, '
         f'bitrate={current_bitrate} (sudo required)...')
+    # Bring interface down, set bitrate, bring back up, and re-verify state via iproute2.
     subprocess.run(['sudo', '-v'], check=True)
     for command in (
         ['sudo', '-n', 'ip', 'link', 'set', interface, 'down'],

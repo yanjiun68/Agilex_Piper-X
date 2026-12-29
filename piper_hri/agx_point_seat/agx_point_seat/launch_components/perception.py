@@ -1,3 +1,4 @@
+"""Launch the wrist RealSense, static camera TF, perception nodes, and debug view."""
 import os
 
 import yaml
@@ -11,11 +12,13 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
+    """Build the perception launch description using calibrated extrinsics and task bounds."""
     point_pkg = get_package_share_directory('agx_point_seat')
     luggage_pkg = get_package_share_directory('agx_carry_luggage')
     with open(os.path.join(point_pkg, 'config', 'camera_extrinsics.yaml'),
               encoding='utf-8') as stream:
         extrinsics = yaml.safe_load(stream)
+    # Reuse coordinator workspace bounds so perception rejects the same out-of-reach targets.
     with open(os.path.join(point_pkg, 'config', 'hric_tasks.yaml'),
               encoding='utf-8') as stream:
         task_parameters = yaml.safe_load(stream)[
@@ -38,6 +41,7 @@ def generate_launch_description():
             choices=['true', 'false']),
         DeclareLaunchArgument(
             'debug_topic', default_value='/agx_hric/debug_image'),
+        # Gated by camera_extrinsics.yaml so uncalibrated transforms are never broadcast.
         DeclareLaunchArgument(
             'publish_camera_tf',
             default_value=str(bool(extrinsics['configured'])).lower()),
@@ -96,6 +100,7 @@ def generate_launch_description():
                 'workspace_max': task_parameters['bag_workspace_max'],
             },
         ])
+    # Optional viewer displaying whichever detector is active on debug_topic.
     detection_view = Node(
         package='rqt_image_view', executable='rqt_image_view',
         name='agx_hric_detection_view', output='screen',
